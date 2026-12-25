@@ -43,11 +43,17 @@ public enum PosterRenderer {
     struct Composition {
         let artRect: CGRect
         let crop: CGRect
+        /// 第二行（末行）基线
         let quoteBaseline: CGFloat
         let quoteFontPx: CGFloat
-        let editionBaseline: CGFloat
+        let quoteLineHeight: CGFloat
+        let quoteLines: [String]
         let colophonPosition: CGPoint
     }
+
+    private static let quoteFontName = "PingFangSC-Semibold"
+    private static let smallFontName = "PingFangSC-Light"
+    private static let editionPx: CGFloat = 28
 
     /// 取景框：单线按真实墨迹外接框收紧，让这一笔真正立住；其余算法满幅铺展
     static func posterCrop(result: PipelineResult, inkSize: CGSize) -> CGRect {
@@ -67,10 +73,41 @@ public enum PosterRenderer {
         return box.intersection(full)
     }
 
+    /// 把题跋断成两行：优先在标点处断开，并让两行字数尽量均衡
+    static func quoteLines(from raw: String) -> [String] {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return [] }
+        let explicit = trimmed.split(separator: "\n", omittingEmptySubsequences: true)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        if explicit.count >= 2 { return Array(explicit.prefix(2)) }
+
+        let chars = Array(trimmed)
+        guard chars.count >= 6 else { return [trimmed] }
+        let endPunct: Set<Character> = ["，", "。", "；", "：", "、", "！", "？", "—", "」", "』", "”", "）", ",", ".", ";", ":", "!", "?"]
+        let noStart: Set<Character> = ["，", "。", "；", "：", "、", "！", "？", "」", "』", "”", "）", ",", ".", ";", ":", "!", "?"]
+        let noEnd: Set<Character> = ["「", "『", "“", "（", "("]
+        let lo = min(4, chars.count - 3)
+        let hi = max(lo, chars.count - 3)
+        var best = chars.count / 2
+        var bestScore = -Double.greatestFiniteMagnitude
+        for i in lo...hi {
+            let balance = -abs(Double(i) - Double(chars.count - i)) / Double(chars.count)
+            var score = balance * 4
+            if endPunct.contains(chars[i - 1]) { score += 3 }
+            if noStart.contains(chars[i]) { score -= 6 }
+            if noEnd.contains(chars[i - 1]) { score -= 6 }
+            if score > bestScore { bestScore = score; best = i }
+        }
+        return [String(chars[..<best]), String(chars[best...])]
+    }
+
     static func composition(
         for layout: PosterLayout,
         crop: CGRect,
-        quoteLength: Int
+        quote: String?,
+        editionWidth: CGFloat = 0,
+        maxQuoteWidth: CGFloat = width - 2 * sideMargin
     ) -> Composition {
         // 主体按纸宽 66%–86% 自适应；默认 0.5 → 76%，重心略偏上
         let targetW = width * (0.66 + max(0, min(1, CGFloat(layout.margin))) * 0.20)
@@ -89,15 +126,27 @@ public enum PosterRenderer {
             height: drawH
         )
 
-        // 印痕、题跋与版号收在同一条底边关系里
+        // 藏品标签式底边：印痕居左，题跋双行加粗居右，末行与印痕齐底
         let baseline = height * (0.085 + max(0, min(1, CGFloat(layout.quoteOffset))) * 0.04)
-        let quoteFontPx: CGFloat = quoteLength <= 14 ? 46 : (quoteLength <= 22 ? 40 : 32)
+        let lines = quoteLines(from: quote ?? "")
+        let longest = lines.map(\.count).max() ?? 0
+        var quoteFontPx: CGFloat = longest <= 10 ? 72 : (longest <= 14 ? 64 : (longest <= 18 ? 56 : 48))
+        let kern: CGFloat = 2
+        while quoteFontPx > 32 {
+            let fits = lines.enumerated().allSatisfy { idx, line in
+                let allowed = maxQuoteWidth - (idx == lines.count - 1 ? editionWidth + 14 : 0)
+                return measureText(line, fontSize: quoteFontPx, kern: kern, fontName: quoteFontName) <= allowed
+            }
+            if fits { break }
+            quoteFontPx -= 4
+        }
         return Composition(
             artRect: artRect,
             crop: crop,
             quoteBaseline: baseline,
             quoteFontPx: quoteFontPx,
-            editionBaseline: baseline - 44,
+            quoteLineHeight: quoteFontPx * 1.42,
+            quoteLines: lines,
             colophonPosition: CGPoint(x: sideMargin, y: baseline)
         )
     }
@@ -126,7 +175,17 @@ public enum PosterRenderer {
         let ink = Renderer.renderArtwork(result: result, params: params, showFrame: false)
         let inkSize = CGSize(width: ink.width, height: ink.height)
         let crop = posterCrop(result: result, inkSize: inkSize)
-        let c = composition(for: layout, crop: crop, quoteLength: quote?.count ?? 0)
+        let lineageText = "\(result.fullContours.count) → \(result.reducedContours.count) → \(finalStrokeCount(result))"
+        let lineageWidth = layout.showLineage
+            ? measureText(lineageText, fontSize: 20, kern: 1, fontName: smallFontName) : 0
+        let editionText = layout.showEdition ? "· 1/\(edition)" : ""
+        let editionWidth = editionText.isEmpty
+            ? 0 : measureText(editionText, fontSize: editionPx, kern: 1, fontName: smallFontName)
+        let maxQuoteWidth = width - sideMargin - (sideMargin + lineageWidth + 90)
+        let c = composition(
+            for: layout, crop: crop, quote: quote,
+            editionWidth: editionWidth, maxQuoteWidth: maxQuoteWidth
+        )
 
         let cs = CGColorSpaceCreateDeviceRGB()
         let ctx = CGContext(
@@ -155,43 +214,47 @@ public enum PosterRenderer {
         ctx.draw(ink, in: CGRect(x: 0, y: 0, width: inkSize.width, height: inkSize.height))
         ctx.restoreGState()
 
-        // 三阶数字印痕：左下，与题跋同基线
+        // 三阶数字印痕：左下，与题跋末行齐底
         if layout.showLineage {
-            let text = "\(result.fullContours.count) → \(result.reducedContours.count) → \(finalStrokeCount(result))"
             drawText(
-                text,
+                lineageText,
                 in: ctx,
                 fontSize: 20,
-                kern: 2,
+                kern: 1,
                 baseline: c.colophonPosition.y,
                 leftX: c.colophonPosition.x,
-                gray: 0.58
+                gray: 0.50,
+                fontName: smallFontName
             )
         }
 
-        // 题跋：右下落定，与印痕呼应
-        if let quote, !quote.isEmpty {
+        // 题跋：右下两行，加粗放大；版号以小字缀于末行右端
+        let rightEdge = width - sideMargin
+        for (idx, line) in c.quoteLines.enumerated() {
+            let isLast = idx == c.quoteLines.count - 1
+            let baseline = c.quoteBaseline + CGFloat(c.quoteLines.count - 1 - idx) * c.quoteLineHeight
+            let lineRight = isLast ? rightEdge - editionWidth - 14 : rightEdge
             drawText(
-                quote,
+                line,
                 in: ctx,
                 fontSize: c.quoteFontPx,
-                kern: 5,
-                baseline: c.quoteBaseline,
-                rightX: width - sideMargin,
-                gray: 0.30
+                kern: 2,
+                baseline: baseline,
+                rightX: lineRight,
+                gray: 0.24,
+                fontName: quoteFontName
             )
         }
-
-        // 版号：题跋下方，同一右缘
-        if layout.showEdition {
+        if !editionText.isEmpty {
             drawText(
-                "1 / \(edition)",
+                editionText,
                 in: ctx,
-                fontSize: 20,
-                kern: 2,
-                baseline: c.editionBaseline,
-                rightX: width - sideMargin,
-                gray: 0.62
+                fontSize: editionPx,
+                kern: 1,
+                baseline: c.quoteBaseline,
+                rightX: rightEdge,
+                gray: 0.48,
+                fontName: smallFontName
             )
         }
         return ctx.makeImage()!
@@ -206,13 +269,21 @@ public enum PosterRenderer {
         layout: PosterLayout
     ) -> String {
         let crop = posterCrop(result: result, inkSize: result.imageSize)
-        let c = composition(for: layout, crop: crop, quoteLength: quote?.count ?? 0)
+        let lineageText = "\(result.fullContours.count) → \(result.reducedContours.count) → \(finalStrokeCount(result))"
+        let lineageWidth = layout.showLineage
+            ? measureText(lineageText, fontSize: 20, kern: 1, fontName: smallFontName) : 0
+        let editionText = layout.showEdition ? "· 1/\(edition)" : ""
+        let editionWidth = editionText.isEmpty
+            ? 0 : measureText(editionText, fontSize: editionPx, kern: 1, fontName: smallFontName)
+        let maxQuoteWidth = width - sideMargin - (sideMargin + lineageWidth + 90)
+        let c = composition(
+            for: layout, crop: crop, quote: quote,
+            editionWidth: editionWidth, maxQuoteWidth: maxQuoteWidth
+        )
         let s = c.artRect.width / crop.width
         let ox = c.artRect.minX - crop.minX * s
         let oy = height - c.artRect.maxY - crop.minY * s
 
-        let quoteY = height - c.quoteBaseline
-        let editionY = height - c.editionBaseline
         let colophonY = height - c.colophonPosition.y
 
         var out: [String] = [
@@ -239,14 +310,22 @@ public enum PosterRenderer {
         out.append("</g>")
 
         if layout.showLineage {
-            let text = "\(result.fullContours.count) → \(result.reducedContours.count) → \(finalStrokeCount(result))"
-            out.append("<text x=\"\(fmt(c.colophonPosition.x))\" y=\"\(fmt(colophonY))\" text-anchor=\"start\" font-family=\"Songti SC, STSong, serif\" font-size=\"20\" letter-spacing=\"2\" fill=\"#949494\">\(escape(text))</text>")
+            out.append("<text x=\"\(fmt(c.colophonPosition.x))\" y=\"\(fmt(colophonY))\" text-anchor=\"start\" font-family=\"PingFang SC, PingFangSC-Light, sans-serif\" font-weight=\"300\" font-size=\"20\" letter-spacing=\"1\" fill=\"#808080\">\(escape(lineageText))</text>")
         }
-        if let quote, !quote.isEmpty {
-            out.append("<text x=\"\(fmt(width - sideMargin))\" y=\"\(fmt(quoteY))\" text-anchor=\"end\" font-family=\"Songti SC, STSong, serif\" font-size=\"\(Int(c.quoteFontPx))\" letter-spacing=\"5\" fill=\"#4D4D4D\">\(escape(quote))</text>")
-        }
-        if layout.showEdition {
-            out.append("<text x=\"\(fmt(width - sideMargin))\" y=\"\(fmt(editionY))\" text-anchor=\"end\" font-family=\"Songti SC, STSong, serif\" font-size=\"20\" letter-spacing=\"2\" fill=\"#9E9E9E\">1 / \(edition)</text>")
+        if !c.quoteLines.isEmpty {
+            let rightEdge = width - sideMargin
+            let bottomY = height - c.quoteBaseline
+            var spans: [String] = []
+            for (idx, line) in c.quoteLines.enumerated() {
+                let isLast = idx == c.quoteLines.count - 1
+                let y = bottomY - CGFloat(c.quoteLines.count - 1 - idx) * c.quoteLineHeight
+                let x = isLast ? rightEdge - editionWidth - 14 : rightEdge
+                spans.append("<tspan x=\"\(fmt(x))\" y=\"\(fmt(y))\">\(escape(line))</tspan>")
+            }
+            if !editionText.isEmpty {
+                spans.append("<tspan x=\"\(fmt(rightEdge))\" y=\"\(fmt(bottomY))\" font-family=\"PingFang SC, PingFangSC-Light, sans-serif\" font-weight=\"300\" font-size=\"\(Int(editionPx))\" letter-spacing=\"1\" fill=\"#7A7A7A\">\(escape(editionText))</tspan>")
+            }
+            out.append("<text text-anchor=\"end\" font-family=\"PingFang SC, PingFangSC-Semibold, sans-serif\" font-weight=\"600\" font-size=\"\(Int(c.quoteFontPx))\" letter-spacing=\"2\" fill=\"#3D3D3D\">\(spans.joined())</text>")
         }
         out.append("</svg>")
         return out.joined(separator: "\n")
@@ -254,6 +333,23 @@ public enum PosterRenderer {
 
     // MARK: - 文字绘制
 
+    private static func measureText(
+        _ text: String,
+        fontSize: CGFloat,
+        kern: CGFloat,
+        fontName: String
+    ) -> CGFloat {
+        let font = CTFontCreateWithName(fontName as CFString, fontSize, nil)
+        let attrs: [CFString: Any] = [
+            kCTFontAttributeName: font,
+            kCTKernAttributeName: kern
+        ]
+        let attr = CFAttributedStringCreate(kCFAllocatorDefault, text as CFString, attrs as CFDictionary)!
+        let line = CTLineCreateWithAttributedString(attr)
+        return CTLineGetTypographicBounds(line, nil, nil, nil)
+    }
+
+    @discardableResult
     private static func drawText(
         _ text: String,
         in ctx: CGContext,
@@ -263,9 +359,10 @@ public enum PosterRenderer {
         centerX: CGFloat? = nil,
         rightX: CGFloat? = nil,
         leftX: CGFloat? = nil,
-        gray: CGFloat
-    ) {
-        let font = CTFontCreateWithName("Songti SC" as CFString, fontSize, nil)
+        gray: CGFloat,
+        fontName: String = "PingFangSC-Light"
+    ) -> CGFloat {
+        let font = CTFontCreateWithName(fontName as CFString, fontSize, nil)
         let attrs: [CFString: Any] = [
             kCTFontAttributeName: font,
             kCTKernAttributeName: kern,
@@ -286,6 +383,7 @@ public enum PosterRenderer {
         }
         ctx.textPosition = CGPoint(x: x, y: baseline)
         CTLineDraw(line, ctx)
+        return lineWidth
     }
 
     private static func fmt(_ v: CGFloat) -> String {

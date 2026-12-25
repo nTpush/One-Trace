@@ -41,6 +41,8 @@ struct PhotoSelectView: View {
                                     .tracking(2)
                                     .foregroundColor(Theme.muted)
                             }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(QuietPressStyle())
                     }
@@ -59,10 +61,13 @@ struct PhotoSelectView: View {
                             .foregroundColor(.black)
                             .frame(maxWidth: .infinity, minHeight: 42)
                             .overlay(Rectangle().strokeBorder(Color.black, lineWidth: Theme.hairlineWidth))
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(QuietPressStyle())
 
                     QuietButton(text: "确认", primary: true, expands: true, action: onConfirm)
+                        .disabled(!canConfirm)
+                        .opacity(canConfirm ? 1 : 0.45)
                 } else {
                     QuietButton(text: "示例人像", expands: true, action: loadSample)
                 }
@@ -85,11 +90,15 @@ struct PhotoSelectView: View {
         }
     }
 
+    private var canConfirm: Bool {
+        !store.isDetectingFace && !store.isProcessing && !store.showFullLoading
+    }
+
     private var caption: String {
         if let face = store.detectedFace {
-            return "\(face.pointCount) 点 · 已就位"
+            return "已识别 · \(face.pointCount) 点"
         }
-        return store.source == nil ? "照片只留在本机" : "识别中"
+        return store.source == nil ? "照片只在本机处理" : "识别中"
     }
 
     private func pixelSize(of image: UIImage) -> CGSize {

@@ -70,7 +70,7 @@ struct AlgorithmView: View {
             PageCaption(text: caption)
 
             if showTuning {
-                HairlineSlider(title: "一笔程度", value: $store.params.reduction) {
+                HairlineSlider(title: "取舍程度", value: $store.params.reduction) {
                     scheduleRegeneration()
                 }
                 .padding(.bottom, 10)
@@ -87,7 +87,7 @@ struct AlgorithmView: View {
                     }
                     QuietButton(text: "重新落笔", expands: true) {
                         Task {
-                            await store.recast()
+                            guard await store.recast() else { return }
                             startReveal()
                         }
                     }
@@ -179,6 +179,7 @@ struct AlgorithmView: View {
     // MARK: - 动效与重算
 
     private func startReveal() {
+        guard !store.isProcessing else { return }
         revealTask?.cancel()
         withAnimation(nil) {
             compare = false
@@ -216,6 +217,7 @@ struct AlgorithmView: View {
     }
 
     private func finishReveal() {
+        guard !store.isProcessing else { return }
         revealTask?.cancel()
         withAnimation(Self.scanEase) {
             phase = 2
@@ -298,6 +300,7 @@ private struct AlgorithmSelector: View {
                                     .frame(width: 0.5, height: 12)
                             }
                         }
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }

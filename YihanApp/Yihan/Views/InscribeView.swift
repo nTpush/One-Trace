@@ -40,7 +40,9 @@ struct InscribeView: View {
                         .font(.custom("Songti SC", size: 12))
                         .tracking(2)
                         .foregroundColor(Theme.muted)
-                        .padding(.vertical, 6)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 12)
+                        .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(QuietPressStyle())

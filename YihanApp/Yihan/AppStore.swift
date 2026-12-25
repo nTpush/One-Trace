@@ -127,6 +127,7 @@ final class AppStore: ObservableObject {
     @Published var posterLayout = PosterLayout()
     @Published var posterImage: UIImage?
     @Published var isProcessing = false
+    @Published private(set) var isDetectingFace = false
     @Published var errorMessage: String?
     @Published var works: [WorkRecord] = []
     @Published var savedNotice: String?
@@ -172,7 +173,9 @@ final class AppStore: ObservableObject {
         detectedFace = nil
         savedSignature = nil
         errorMessage = nil
+        isDetectingFace = true
         Task {
+            defer { isDetectingFace = false }
             guard let cg = image.cgImage else { return }
             detectedFace = try? await LandmarkDetector.detect(in: cg)
         }
@@ -180,13 +183,16 @@ final class AppStore: ObservableObject {
 
     // MARK: - 一次导入，四算法全部生成并保留
 
-    func generateAll() async {
+    /// holdLoading: 生成成功后先不收起显影层，由调用方控制「成画」停留与揭幕节奏
+    @discardableResult
+    func generateAll(holdLoading: Bool = false) async -> Bool {
+        guard !isProcessing else { return false }
         guard let cg = source?.cgImage else {
             errorMessage = "无法读取照片像素"
-            return
+            return false
         }
         isProcessing = true
-        showFullLoading = true
+        withAnimation(Theme.ease) { showFullLoading = true }
         loadingStage = "识别"
         loadingProgress = 0.06
         quote = nil
@@ -230,15 +236,27 @@ final class AppStore: ObservableObject {
             updatePoster()
         } catch {
             errorMessage = error.localizedDescription
+            loadingStage = ""
+            loadingProgress = 0
+            withAnimation(Theme.ease) { showFullLoading = false }
+            isProcessing = false
+            return false
         }
-        loadingStage = ""
-        loadingProgress = 0
-        showFullLoading = false
+        if holdLoading {
+            loadingStage = "成画"
+            loadingProgress = 1
+        } else {
+            loadingStage = ""
+            loadingProgress = 0
+            withAnimation(Theme.ease) { showFullLoading = false }
+        }
         isProcessing = false
+        return true
     }
 
-    /// 调整一笔程度时只重算当前算法
+    /// 调整取舍程度时只重算当前算法
     func regenerateCurrent() async {
+        guard !isProcessing else { return }
         guard let cg = source?.cgImage else { return }
         isProcessing = true
         try? await Task.sleep(nanoseconds: 40_000_000)
@@ -263,7 +281,8 @@ final class AppStore: ObservableObject {
     }
 
     /// 重新落笔：不可回头，从头再来；一句话留到最后落定
-    func recast() async {
+    @discardableResult
+    func recast() async -> Bool {
         await generateAll()
     }
 
@@ -327,7 +346,7 @@ final class AppStore: ObservableObject {
 
     /// 直接存入系统相册，不落盘文件、不弹分享面板
     func saveCurrent() async {
-        guard !isSaving else { return }
+        guard !isSaving, !isProcessing else { return }
         guard let result = currentResult else {
             errorMessage = "尚无可以存入的作品"
             return

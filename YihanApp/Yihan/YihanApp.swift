@@ -19,30 +19,40 @@ struct YihanApp: App {
         WindowGroup {
             NavigationStack(path: $path) {
                 HomeView(
-                    openCreate: { path.append(Route.select) },
-                    openGallery: { path.append(Route.gallery) },
-                    openInfo: { path.append(Route.info) }
+                    openCreate: { withAnimation(Theme.pageEase) { path.append(Route.select) } },
+                    openGallery: { withAnimation(Theme.pageEase) { path.append(Route.gallery) } },
+                    openInfo: { withAnimation(Theme.pageEase) { path.append(Route.info) } }
                 )
                 .navigationDestination(for: Route.self) { route in
                     switch route {
                     case .select:
                         PhotoSelectView(
                             onConfirm: {
+                                guard !store.isProcessing, !store.showFullLoading,
+                                      !store.isDetectingFace else { return }
                                 Task {
-                                    await store.generateAll()
-                                    path.append(Route.fullLines)
+                                    guard await store.generateAll(holdLoading: true) else { return }
+                                    // 「成画」静静停一拍，再慢慢揭开下一页
+                                    try? await Task.sleep(nanoseconds: 480_000_000)
+                                    withAnimation(Theme.pageEase) {
+                                        path.append(Route.fullLines)
+                                    }
+                                    try? await Task.sleep(nanoseconds: 220_000_000)
+                                    withAnimation(Theme.revealEase) {
+                                        store.showFullLoading = false
+                                    }
                                 }
                             },
                             onBack: { if !path.isEmpty { path.removeLast() } }
                         )
                     case .fullLines:
                         FullLinesView(
-                            onNext: { path.append(Route.algorithm) },
+                            onNext: { withAnimation(Theme.pageEase) { path.append(Route.algorithm) } },
                             onBack: { if !path.isEmpty { path.removeLast() } }
                         )
                     case .algorithm:
                         AlgorithmView(
-                            onFinish: { path.append(Route.finalWork) },
+                            onFinish: { withAnimation(Theme.pageEase) { path.append(Route.finalWork) } },
                             onBack: { if !path.isEmpty { path.removeLast() } }
                         )
                     case .finalWork:
@@ -72,7 +82,6 @@ struct YihanApp: App {
                         .transition(.opacity)
                 }
             }
-            .animation(Theme.ease, value: store.showFullLoading)
         }
     }
 }

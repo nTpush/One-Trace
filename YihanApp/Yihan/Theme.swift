@@ -28,13 +28,17 @@ enum Theme {
 
     /// 慢、匀、无回弹
     static let ease = Animation.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.35)
+    /// 页面之间的推进：舒缓、不弹跳
+    static let pageEase = Animation.timingCurve(0.22, 0.08, 0.22, 1, duration: 0.55)
+    /// 落笔完成后缓缓揭开下一页
+    static let revealEase = Animation.timingCurve(0.22, 0.08, 0.22, 1, duration: 0.8)
 }
 
 enum PageTitle: String {
     case home = "一痕"
     case select = "选择照片"
-    case fullLines = "完整线条"
-    case algorithm = "算法处理"
-    case finalWork = "最终作品"
+    case fullLines = "原始轮廓"
+    case algorithm = "取舍与落墨"
+    case finalWork = "成画"
     case gallery = "作品集"
 }

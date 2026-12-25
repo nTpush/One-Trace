@@ -59,7 +59,7 @@ struct FullLinesView: View {
                 .frame(width: size.width, height: size.height)
             }
 
-            PageCaption(text: selected == nil ? "轻点画面 · 查看落点" : "尚在")
+            PageCaption(text: selected == nil ? "轻点画面 · 查看识别落点" : "识别落点 · 仅供查看")
 
             QuietButton(text: "取舍", primary: true, expands: true, action: advance)
                 .padding(.horizontal, Theme.outerMargin)

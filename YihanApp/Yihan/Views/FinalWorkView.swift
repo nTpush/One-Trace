@@ -5,6 +5,7 @@ struct FinalWorkView: View {
     @State private var showTuning = false
     @State private var showInscribe = false
     @State private var show3D = false
+    @State private var isPreparing3D = false
     @State private var line3DData: Line3DData?
     let onLeave: () -> Void
 
@@ -17,6 +18,7 @@ struct FinalWorkView: View {
                        backLabel: "返回", onBack: onLeave)
 
                 PosterStage(image: store.posterImage) {
+                    guard !store.isProcessing, !store.isSaving else { return }
                     store.changeQuote()
                 }
 
@@ -36,6 +38,9 @@ struct FinalWorkView: View {
                                 .font(Theme.quoteFont)
                                 .tracking(3)
                                 .foregroundColor(Theme.ink)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 10)
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(QuietPressStyle())
 
@@ -49,8 +54,13 @@ struct FinalWorkView: View {
                                     .font(Theme.quoteFont)
                                     .tracking(3)
                                     .foregroundColor(Theme.ink)
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 10)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(QuietPressStyle())
+                            .disabled(isPreparing3D || store.isProcessing || store.isSaving)
+                            .opacity(isPreparing3D || store.isProcessing || store.isSaving ? 0.45 : 1)
                         }
                     }
 
@@ -68,12 +78,13 @@ struct FinalWorkView: View {
                         .disabled(store.isSaving || !store.canSaveCurrent)
                         .opacity(store.canSaveCurrent ? 1 : 0.5)
                         Spacer()
-                        QuietTextButton(text: store.savedSignature == nil ? "不保存，返回" : "完成", action: onLeave)
+                        QuietTextButton(text: store.savedSignature == nil ? "不存，返回" : "完成", action: onLeave)
                     }
                 }
                 .padding(.horizontal, Theme.outerMargin)
                 .padding(.bottom, Theme.bottomPadding - 4)
                 .background(StudioControlBackground())
+                .disabled(store.isSaving || store.isProcessing)
             }
 
             if showTuning {
@@ -112,8 +123,9 @@ struct FinalWorkView: View {
                     .padding(.horizontal, Theme.outerMargin)
                 }
                 .padding(.bottom, Theme.bottomPadding - 4)
+                .background(Color.white)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                .background(Color.white.opacity(0.96))
+                .disabled(store.isSaving || store.isProcessing)
                 .transition(.opacity)
             }
 
@@ -151,8 +163,11 @@ struct FinalWorkView: View {
     }
 
     private func open3D() {
-        guard let result = store.currentResult, result.algorithm == .singleLine,
-              let data = Line3DBuilder.build(from: result, lineWidth: store.params.lineWidth)
+        guard !isPreparing3D, !show3D, !store.isProcessing, !store.isSaving else { return }
+        guard let result = store.currentResult, result.algorithm == .singleLine else { return }
+        isPreparing3D = true
+        defer { isPreparing3D = false }
+        guard let data = Line3DBuilder.build(from: result, lineWidth: store.params.lineWidth)
         else { return }
         line3DData = data
         show3D = true

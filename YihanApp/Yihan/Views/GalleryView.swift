@@ -18,11 +18,11 @@ struct GalleryView: View {
             if store.works.isEmpty {
                 Spacer()
                 VStack(spacing: 16) {
-                    Text("尚无痕迹")
+                    Text("尚无一痕")
                         .font(Theme.pageFont)
                         .tracking(4)
                         .foregroundColor(Theme.wallMuted)
-                    Text("留下的海报，会在这里归档")
+                    Text("存入相册的海报，会在这里归档")
                         .font(Theme.quoteFont)
                         .tracking(2)
                         .foregroundColor(Theme.wallMuted.opacity(0.7))
@@ -88,6 +88,7 @@ private struct GalleryCard: View {
                 .tracking(1)
                 .foregroundColor(Theme.wallMuted)
             }
+            .contentShape(Rectangle())
         }
         .buttonStyle(QuietPressStyle())
         .task { await store.loadImage(for: work) }

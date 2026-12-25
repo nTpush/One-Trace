@@ -40,7 +40,7 @@ private struct PlinthLayout: Equatable {
     var anchor: CGPoint { point(u: 0.495, v: 0.658) }
 }
 
-/// 同一根单线被安放在展台上的动态观看页：相机固定，只绕线自身竖轴旋转，松手缓归正面
+/// 同一根单线被安放在展台上的动态观看页：相机固定，线雕绕自身竖轴自动环绕
 struct Ink3DView: View {
     let data: Line3DData
     let onClose: () -> Void
@@ -80,7 +80,7 @@ struct Ink3DView: View {
                 TopBar(title: "立体一痕", index: "05 / 06",
                        backLabel: "返回海报", onBack: onClose)
                 Spacer()
-                Text("拖动旋转 · 松手归正")
+                Text("自动环绕 · 拖动可旋转")
                     .font(Theme.quoteFont)
                     .tracking(3)
                     .foregroundColor(Theme.muted)
@@ -145,11 +145,16 @@ private struct Ink3DSceneView: UIViewRepresentable {
         private var camY: CGFloat = 0
         private var distance: CGFloat = 12
 
-        private var targetYaw: CGFloat = 0
-        private var yaw: CGFloat = 0
+        private var targetYaw: CGFloat = 0.55
+        private var yaw: CGFloat = 0.55
         private var lastInteraction: TimeInterval = 0
+        private var lastFrameTime: TimeInterval = 0
+        private var isDragging = false
         private var lastShadowYaw: CGFloat = .greatestFiniteMagnitude
         private var displayLink: CADisplayLink?
+        private let cameraElevation = CGFloat(10) * .pi / 180
+        /// 24 秒完成一周，从三分之四角度开始，拖动后从当前角度继续
+        private let autoRotationSpeed = CGFloat.pi * 2 / 24
 
         init(data: Line3DData, layout: PlinthLayout) {
             self.data = data
@@ -164,10 +169,13 @@ private struct Ink3DSceneView: UIViewRepresentable {
             shadowView.backgroundColor = .clear
             shadowView.isOpaque = false
             sceneView.antialiasingMode = .multisampling4X
+            sceneView.rendersContinuously = true
+            sceneView.preferredFramesPerSecond = 60
             sceneView.isUserInteractionEnabled = true
             sceneView.addGestureRecognizer(pan)
             shadowView.isUserInteractionEnabled = false
             shadowView.configure(points: planted, bounds: data.bounds, layout: layout)
+            lastInteraction = CACurrentMediaTime()
             displayLink = CADisplayLink(target: self, selector: #selector(tick))
             displayLink?.add(to: .main, forMode: .common)
         }
@@ -178,63 +186,81 @@ private struct Ink3DSceneView: UIViewRepresentable {
             self.layout = layout
             guard size.width > 1, size.height > 1 else { return }
             let b = data.bounds
-            // 主体分量与 A4 海报相近：宽约 60% 屏宽、高约 40% 屏高
-            let s = min(size.width * 0.52 / b.width, size.height * 0.34 / b.height)
+            let s = min(size.width * 0.54 / b.width, size.height * 0.35 / b.height)
             scale = s
-            let halfFov: CGFloat = 9 * .pi / 180
+            let halfFov: CGFloat = 16 * .pi / 180
             distance = (size.height / 2) / tan(halfFov) / s
             let anchor = layout.anchor
             camX = b.midX - (anchor.x - size.width / 2) / s
             camY = b.minY + (anchor.y - size.height / 2) / s
-            cameraNode.position = SCNVector3(Float(camX), Float(camY), Float(distance))
+            cameraNode.position = SCNVector3(
+                Float(camX),
+                Float(camY + distance * sin(cameraElevation)),
+                Float(distance * cos(cameraElevation))
+            )
+            cameraNode.look(at: SCNVector3(Float(camX), Float(camY), 0))
 
             pivot.position = SCNVector3(Float(b.midX), Float(b.minY), 0)
+            pivot.eulerAngles = SCNVector3(0, Float(yaw), 0)
             shadowView.configure(
                 points: planted, bounds: b, layout: layout,
                 scale: s, camX: camX, camY: camY, distance: distance,
-                pivot: CGPoint(x: b.midX, y: b.minY)
+                elevation: cameraElevation, pivot: CGPoint(x: b.midX, y: b.minY)
             )
         }
 
         private func setupScene() {
             camera.usesOrthographicProjection = false
-            camera.fieldOfView = 18
+            camera.fieldOfView = 32
+            camera.zNear = 0.01
+            camera.zFar = 100
             cameraNode.camera = camera
             scene.rootNode.addChildNode(cameraNode)
             scene.rootNode.addChildNode(pivot)
 
             let ambient = SCNLight()
             ambient.type = .ambient
-            ambient.intensity = 1.20
+            ambient.intensity = 80
             ambient.color = UIColor.white
             let ambientNode = SCNNode()
             ambientNode.light = ambient
             scene.rootNode.addChildNode(ambientNode)
 
-            // 与照片左上柔光同向；投影由 PlinthShadowView 按台面透视单独绘制
-            let key = SCNLight()
-            key.type = .directional
-            key.intensity = 0.45
-            key.color = UIColor.white
-            let keyNode = SCNNode()
-            keyNode.light = key
-            keyNode.position = SCNVector3(-1.6, 1.8, 2.2)
-            scene.rootNode.addChildNode(keyNode)
-
-            let fill = SCNLight()
-            fill.type = .directional
-            fill.intensity = 0.16
-            fill.color = UIColor.white
-            let fillNode = SCNNode()
-            fillNode.light = fill
-            fillNode.position = SCNVector3(1.8, -0.4, 1.5)
-            scene.rootNode.addChildNode(fillNode)
+            // 明确让三盏灯朝向雕塑：主光塑体积、补光留细节、轮廓光分出背侧。
+            func addDirectional(intensity: CGFloat, position: SCNVector3, target: SCNVector3) {
+                let light = SCNLight()
+                light.type = .directional
+                light.intensity = intensity
+                light.color = UIColor.white
+                let node = SCNNode()
+                node.light = light
+                node.position = position
+                scene.rootNode.addChildNode(node)
+                node.look(at: target)
+            }
+            addDirectional(
+                intensity: 1100,
+                position: SCNVector3(-3.5, 4.5, 5.5),
+                target: SCNVector3(0, 0.2, 0)
+            )
+            addDirectional(
+                intensity: 180,
+                position: SCNVector3(4, 1.2, 3),
+                target: SCNVector3(0, 0.2, 0)
+            )
+            addDirectional(
+                intensity: 1500,
+                position: SCNVector3(1.5, 3, -4),
+                target: SCNVector3(0, 0.35, 0)
+            )
 
             let material = SCNMaterial()
-            material.diffuse.contents = UIColor(white: 0.08, alpha: 1)
-            material.specular.contents = UIColor(white: 0.02, alpha: 1)
-            material.shininess = 0
-            material.lightingModel = .lambert
+            material.diffuse.contents = UIColor(white: 0.24, alpha: 1)
+            material.specular.contents = UIColor(white: 1, alpha: 1)
+            material.metalness.contents = NSNumber(value: 0.05)
+            material.roughness.contents = NSNumber(value: 0.18)
+            material.lightingModel = .physicallyBased
+            material.isLitPerPixel = true
             material.isDoubleSided = true
 
             let geometry = makeInkGeometry(points: planted, widths: data.widths)
@@ -286,29 +312,53 @@ private struct Ink3DSceneView: UIViewRepresentable {
             return result
         }
 
-        /// 沿变宽单线扫出一根哑光墨管；截面 6 边，约一万面，离线即时生成
+        /// 沿变宽单线扫出圆顺实体线管；平行传输截面避免旋转时突然翻转。
         private func makeInkGeometry(points: [SIMD3<Float>], widths: [CGFloat]) -> SCNGeometry {
             let n = points.count
-            let radial = 6
+            let radial = 16
             var vertices: [SCNVector3] = []
             var normals: [SCNVector3] = []
-            vertices.reserveCapacity(n * radial)
-            normals.reserveCapacity(n * radial)
+            vertices.reserveCapacity(n * radial + 2)
+            normals.reserveCapacity(n * radial + 2)
 
+            func pathTangent(at index: Int) -> SIMD3<Float> {
+                let prev = points[max(0, index - 1)]
+                let next = points[min(n - 1, index + 1)]
+                var value = next - prev
+                if simd_length(value) < 1e-6 { value = SIMD3<Float>(0, 1, 0) }
+                return simd_normalize(value)
+            }
+
+            func fallbackNormal(tangent: SIMD3<Float>) -> SIMD3<Float> {
+                var ref = SIMD3<Float>(0, 0, 1)
+                if abs(simd_dot(tangent, ref)) > 0.85 { ref = SIMD3<Float>(0, 1, 0) }
+                if abs(simd_dot(tangent, ref)) > 0.85 { ref = SIMD3<Float>(1, 0, 0) }
+                return simd_normalize(simd_cross(tangent, ref))
+            }
+
+            let minZ = points.map(\.z).min() ?? 0
+            let maxZ = points.map(\.z).max() ?? 1
+            let zRange = max(0.001, maxZ - minZ)
+            var transportedNormal: SIMD3<Float>?
             for i in 0..<n {
                 let p = points[i]
-                let prev = points[max(0, i - 1)]
-                let next = points[min(n - 1, i + 1)]
-                var tangent = next - prev
-                if simd_length(tangent) < 1e-6 { tangent = SIMD3<Float>(0, 1, 0) }
-                tangent = simd_normalize(tangent)
-                var ref = SIMD3<Float>(0, 0, 1)
-                if abs(simd_dot(tangent, ref)) > 0.92 { ref = SIMD3<Float>(0, 1, 0) }
-                let normal = simd_normalize(simd_cross(tangent, ref))
+                let tangent = pathTangent(at: i)
+                let normal: SIMD3<Float>
+                if let previous = transportedNormal {
+                    let projected = previous - tangent * simd_dot(previous, tangent)
+                    normal = simd_length(projected) > 1e-5
+                        ? simd_normalize(projected)
+                        : fallbackNormal(tangent: tangent)
+                } else {
+                    normal = fallbackNormal(tangent: tangent)
+                }
+                transportedNormal = normal
                 let binormal = simd_normalize(simd_cross(tangent, normal))
 
                 let widthRatio = widths[i] / 1.15
-                let radius = max(0.0010, min(0.0085, 0.0024 * widthRatio))
+                let baseRadius = max(0.0013, min(0.0085, 0.0034 * widthRatio))
+                let depth01 = CGFloat((p.z - minZ) / zRange)
+                let radius = baseRadius * (0.97 + 0.06 * depth01)
                 for k in 0..<radial {
                     let theta = 2 * Float.pi * Float(k) / Float(radial)
                     let dir = normal * cos(theta) + binormal * sin(theta)
@@ -318,8 +368,18 @@ private struct Ink3DSceneView: UIViewRepresentable {
                 }
             }
 
+            // 封口让线材在侧视与背视时仍是完整实体。
+            let startCenter = vertices.count
+            vertices.append(SCNVector3(points[0].x, points[0].y, points[0].z))
+            let startTangent = -pathTangent(at: 0)
+            normals.append(SCNVector3(startTangent.x, startTangent.y, startTangent.z))
+            let endCenter = vertices.count
+            vertices.append(SCNVector3(points[n - 1].x, points[n - 1].y, points[n - 1].z))
+            let endTangent = pathTangent(at: n - 1)
+            normals.append(SCNVector3(endTangent.x, endTangent.y, endTangent.z))
+
             var indices: [Int32] = []
-            indices.reserveCapacity((n - 1) * radial * 6)
+            indices.reserveCapacity((n - 1) * radial * 6 + radial * 6)
             for i in 0..<(n - 1) {
                 for k in 0..<radial {
                     let a = i * radial + k
@@ -330,6 +390,12 @@ private struct Ink3DSceneView: UIViewRepresentable {
                                                 Int32(b), Int32(d), Int32(c)])
                 }
             }
+            for k in 0..<radial {
+                let next = (k + 1) % radial
+                indices.append(contentsOf: [Int32(startCenter), Int32(next), Int32(k)])
+                let base = (n - 1) * radial
+                indices.append(contentsOf: [Int32(endCenter), Int32(base + k), Int32(base + next)])
+            }
 
             return SCNGeometry(
                 sources: [SCNGeometrySource(vertices: vertices),
@@ -339,26 +405,41 @@ private struct Ink3DSceneView: UIViewRepresentable {
         }
 
         @objc private func handlePan(_ gesture: UIPanGestureRecognizer) {
+            switch gesture.state {
+            case .began:
+                isDragging = true
+            case .ended, .cancelled, .failed:
+                isDragging = false
+                lastInteraction = CACurrentMediaTime()
+            default:
+                break
+            }
             let t = gesture.translation(in: gesture.view)
             gesture.setTranslation(.zero, in: gesture.view)
-            targetYaw = clamp(targetYaw + t.x * 0.0045, -0.70, 0.70)
+            targetYaw += t.x * 0.007
             lastInteraction = CACurrentMediaTime()
         }
 
         @objc private func tick() {
-            let idle = CACurrentMediaTime() - lastInteraction > 1.1
-            if idle { targetYaw *= 0.985 }
-            let easing: CGFloat = idle ? 0.022 : 0.18
-            yaw += (targetYaw - yaw) * easing
+            let now = CACurrentMediaTime()
+            let deltaTime = lastFrameTime == 0 ? 0 : min(now - lastFrameTime, 0.05)
+            lastFrameTime = now
+            let idle = !isDragging && now - lastInteraction > 1.1
+            if idle { targetYaw += autoRotationSpeed * deltaTime }
+            yaw += (targetYaw - yaw) * (isDragging ? 0.22 : 0.12)
+
+            // 保留当前追赶差值再归一化，避免长时间播放累积过大角度
+            if abs(targetYaw) > CGFloat.pi * 4 {
+                let difference = targetYaw - yaw
+                yaw = yaw.truncatingRemainder(dividingBy: CGFloat.pi * 2)
+                targetYaw = yaw + difference
+            }
+
             pivot.eulerAngles = SCNVector3(0, Float(yaw), 0)
             if abs(yaw - lastShadowYaw) > 0.012 {
                 lastShadowYaw = yaw
-                shadowView.setNeedsDisplay()
+                shadowView.update(yaw: yaw)
             }
-        }
-
-        private func clamp(_ value: CGFloat, _ low: CGFloat, _ high: CGFloat) -> CGFloat {
-            min(high, max(low, value))
         }
     }
 }
@@ -372,12 +453,13 @@ private final class PlinthShadowView: UIView {
     private var camX: CGFloat = 0
     private var camY: CGFloat = 0
     private var distance: CGFloat = 12
+    private var elevation: CGFloat = 0
     private var pivot: CGPoint = .zero
     private var yaw: CGFloat = 0
 
     func configure(points: [SIMD3<Float>], bounds: CGRect, layout: PlinthLayout,
                    scale: CGFloat = 1, camX: CGFloat = 0, camY: CGFloat = 0,
-                   distance: CGFloat = 12, pivot: CGPoint = .zero) {
+                   distance: CGFloat = 12, elevation: CGFloat = 0, pivot: CGPoint = .zero) {
         self.points = points
         self.inkBounds = bounds
         self.layout = layout
@@ -385,7 +467,13 @@ private final class PlinthShadowView: UIView {
         self.camX = camX
         self.camY = camY
         self.distance = distance
+        self.elevation = elevation
         self.pivot = pivot
+        setNeedsDisplay()
+    }
+
+    func update(yaw: CGFloat) {
+        self.yaw = yaw
         setNeedsDisplay()
     }
 
@@ -393,6 +481,7 @@ private final class PlinthShadowView: UIView {
         guard let layout, let ctx = UIGraphicsGetCurrentContext(),
               points.count > 2, distance > 0 else { return }
         let c = cos(yaw), s = sin(yaw)
+        let cameraCos = cos(elevation), cameraSin = sin(elevation)
         let floorY = Float(inkBounds.minY)
         // 左上光：影向右后方拖，高度越高越淡越软
         let lx: CGFloat = 0.42, ly: CGFloat = -0.86, lz: CGFloat = -0.28
@@ -406,10 +495,12 @@ private final class PlinthShadowView: UIView {
             let t = CGFloat((ry - floorY) / (-Float(ly)))
             let sx = rx + lx * t
             let sz = rz + lz * t
-            let persp = distance / (distance - sz)
+            let vertical = cameraCos * (CGFloat(floorY) - camY) - cameraSin * sz
+            let depth = distance - cameraSin * (CGFloat(floorY) - camY) - cameraCos * sz
+            let persp = distance / max(0.001, depth)
             return CGPoint(
                 x: rect.width / 2 + (sx - camX) * scale * persp,
-                y: rect.height / 2 - (CGFloat(floorY) - camY) * scale * persp + sz * scale * 0.14
+                y: rect.height / 2 - vertical * scale * persp
             )
         }
 

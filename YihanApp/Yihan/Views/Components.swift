@@ -32,7 +32,9 @@ struct TopBar: View {
                         .font(.custom("Songti SC", size: 12))
                         .tracking(2)
                         .foregroundColor(dark ? Theme.paper : Theme.ink)
-                        .padding(.vertical, 8)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 12)
+                        .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(QuietPressStyle())
@@ -197,6 +199,8 @@ struct QuietButton: View {
                         .strokeBorder(outlineForeground, lineWidth: Theme.hairlineWidth)
                         .opacity(primary ? 0 : (dark ? 0.65 : 1))
                 )
+                // 整块按钮都可点，不只是文字
+                .contentShape(Rectangle())
         }
         .buttonStyle(QuietPressStyle())
     }
@@ -293,7 +297,7 @@ struct StudioBackdrop: View {
     }
 }
 
-/// 统一的 A4 悬挂展台：纸张居中悬于墙面，单向柔影，最终作品与作品集详情共用
+/// 统一的 A4 悬挂展台：纸张居中悬于墙面，单向柔影，成画页与作品集详情共用
 struct PosterStage: View {
     let image: UIImage?
     var onQuoteTap: (() -> Void)? = nil
@@ -376,7 +380,9 @@ struct QuietTextButton: View {
                     .fill(emphasis ? Theme.ink : Color.clear)
                     .frame(width: emphasis ? 22 : 0, height: 0.5)
             }
-            .padding(.vertical, 6)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(QuietPressStyle())

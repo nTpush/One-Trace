@@ -4,11 +4,11 @@ import Foundation
 
 /// 海报版面参数：只调纸面布局，不动已经落下的那一笔
 public struct PosterLayout: Codable, Sendable {
-    /// 天地留白 0..1
+    /// 一笔大小 0..1（越大主体越饱满）
     public var margin: Double = 0.5
-    /// 版心框线粗细 0..1
+    /// 兼容旧索引的框线粗细字段；新版无框版面不再使用
     public var frameWeight: Double = 0.5
-    /// 题跋位置 0..1
+    /// 落款高低 0..1
     public var quoteOffset: Double = 0.5
     /// 是否落版号
     public var showEdition: Bool = true
@@ -30,33 +30,41 @@ public struct PosterLayout: Codable, Sendable {
         showEdition = try c.decodeIfPresent(Bool.self, forKey: .showEdition) ?? true
         showLineage = try c.decodeIfPresent(Bool.self, forKey: .showLineage) ?? true
     }
-
-    public var sideMarginRatio: CGFloat { 0.095 + CGFloat(margin) * 0.055 }
-    public var topMarginRatio: CGFloat { 0.070 + CGFloat(margin) * 0.045 }
-    public var bottomMarginRatio: CGFloat { 0.095 + CGFloat(margin) * 0.050 }
-    public var framePointWidth: CGFloat { 0.6 + CGFloat(frameWeight) * 1.0 }
 }
 
-/// 整版海报渲染：A4 竖幅（210 × 297 mm）300 dpi，不闭合版心 + 一笔 + 题跋 + 版号
+/// 整版海报渲染：A4 竖幅（210 × 297 mm）300 dpi，无框近景入画 + 底边一行落款
 public enum PosterRenderer {
     public static let width: CGFloat = 2480
     public static let height: CGFloat = 3508
     public static let dpi: CGFloat = 300
 
+    private static let sideMargin: CGFloat = width * 0.105
+
     struct Composition {
-        let frame: CGRect
         let artRect: CGRect
         let crop: CGRect
         let quoteBaseline: CGFloat
         let quoteFontPx: CGFloat
-        let editionPosition: CGPoint
+        let editionBaseline: CGFloat
         let colophonPosition: CGPoint
-        let frameLinePx: CGFloat
     }
 
-    /// 取景框：整幅落版，保留发际、轮廓与肩线的完整一笔（左上原点）
+    /// 取景框：单线按真实墨迹外接框收紧，让这一笔真正立住；其余算法满幅铺展
     static func posterCrop(result: PipelineResult, inkSize: CGSize) -> CGRect {
-        CGRect(x: 0, y: 0, width: inkSize.width, height: inkSize.height)
+        let full = CGRect(x: 0, y: 0, width: inkSize.width, height: inkSize.height)
+        guard result.algorithm == .singleLine, !result.singlePath.isEmpty,
+              inkSize.width > 0, inkSize.height > 0 else { return full }
+        var minX = result.singlePath[0].x, maxX = minX
+        var minY = result.singlePath[0].y, maxY = minY
+        for p in result.singlePath {
+            if p.x < minX { minX = p.x }
+            if p.x > maxX { maxX = p.x }
+            if p.y < minY { minY = p.y }
+            if p.y > maxY { maxY = p.y }
+        }
+        var box = CGRect(x: minX, y: minY, width: max(1, maxX - minX), height: max(1, maxY - minY))
+        box = box.insetBy(dx: -box.width * 0.06, dy: -box.height * 0.06)
+        return box.intersection(full)
     }
 
     static func composition(
@@ -64,38 +72,33 @@ public enum PosterRenderer {
         crop: CGRect,
         quoteLength: Int
     ) -> Composition {
-        let side = layout.sideMarginRatio * width
-        let top = layout.topMarginRatio * height
-        let bottom = layout.bottomMarginRatio * height
-        let frame = CGRect(x: side, y: bottom, width: width - side * 2, height: height - top - bottom)
-
-        let inner = frame.insetBy(dx: frame.width * 0.045, dy: frame.height * 0.035)
+        // 主体按纸宽 66%–86% 自适应；默认 0.5 → 76%，重心略偏上
+        let targetW = width * (0.66 + max(0, min(1, CGFloat(layout.margin))) * 0.20)
         let ratio = crop.width / max(1, crop.height)
-        let scale = min(inner.width / ratio, inner.height)
-        let drawW = ratio * scale
-        let drawH = scale
+        let maxH = height * 0.72
+        var drawH = min(targetW / ratio, maxH)
+        var drawW = drawH * ratio
+        if drawW > targetW {
+            drawW = targetW
+            drawH = drawW / ratio
+        }
         let artRect = CGRect(
-            x: inner.midX - drawW / 2,
-            y: inner.midY - drawH / 2,
+            x: (width - drawW) / 2,
+            y: height * 0.60 - drawH / 2,
             width: drawW,
             height: drawH
         )
 
-        // 题跋落在版心下方右侧；长句自动收敛字号，保证不越纸边
-        let quoteFontPx: CGFloat = quoteLength <= 14 ? 60 : (quoteLength <= 22 ? 46 : 36)
-        let quoteBaseline = frame.minY - height * (0.032 + CGFloat(layout.quoteOffset) * 0.012)
-        let editionPosition = CGPoint(x: width - side, y: height * 0.042)
-        let colophonPosition = CGPoint(x: frame.minX + 30, y: frame.minY + 40)
-        let frameLinePx = (0.5 + CGFloat(layout.frameWeight) * 0.7) * dpi / 72.0
+        // 印痕、题跋与版号收在同一条底边关系里
+        let baseline = height * (0.085 + max(0, min(1, CGFloat(layout.quoteOffset))) * 0.04)
+        let quoteFontPx: CGFloat = quoteLength <= 14 ? 46 : (quoteLength <= 22 ? 40 : 32)
         return Composition(
-            frame: frame,
             artRect: artRect,
             crop: crop,
-            quoteBaseline: quoteBaseline,
+            quoteBaseline: baseline,
             quoteFontPx: quoteFontPx,
-            editionPosition: editionPosition,
-            colophonPosition: colophonPosition,
-            frameLinePx: frameLinePx
+            editionBaseline: baseline - 44,
+            colophonPosition: CGPoint(x: sideMargin, y: baseline)
         )
     }
 
@@ -136,9 +139,6 @@ public enum PosterRenderer {
         ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
         ctx.fill(CGRect(x: 0, y: 0, width: width, height: height))
 
-        // 不闭合版心：左右竖线 + 下横线 + 上边两端角标
-        strokeOpenFrame(c.frame, lineWidth: c.frameLinePx, in: ctx)
-
         // 线稿：按取景框裁切落入版心，CG 左下原点与 ink 同向
         let cropCG = CGRect(
             x: crop.minX,
@@ -155,7 +155,7 @@ public enum PosterRenderer {
         ctx.draw(ink, in: CGRect(x: 0, y: 0, width: inkSize.width, height: inkSize.height))
         ctx.restoreGState()
 
-        // 三阶数字印痕：把删减留在纸角，不占画面
+        // 三阶数字印痕：左下，与题跋同基线
         if layout.showLineage {
             let text = "\(result.fullContours.count) → \(result.reducedContours.count) → \(finalStrokeCount(result))"
             drawText(
@@ -164,14 +164,12 @@ public enum PosterRenderer {
                 fontSize: 20,
                 kern: 2,
                 baseline: c.colophonPosition.y,
-                centerX: nil,
-                rightX: nil,
                 leftX: c.colophonPosition.x,
                 gray: 0.58
             )
         }
 
-        // 题跋：右下落定，与版号呼应
+        // 题跋：右下落定，与印痕呼应
         if let quote, !quote.isEmpty {
             drawText(
                 quote,
@@ -179,29 +177,27 @@ public enum PosterRenderer {
                 fontSize: c.quoteFontPx,
                 kern: 5,
                 baseline: c.quoteBaseline,
-                centerX: nil,
-                rightX: c.frame.maxX,
-                gray: 0.28
+                rightX: width - sideMargin,
+                gray: 0.30
             )
         }
 
-        // 版号
+        // 版号：题跋下方，同一右缘
         if layout.showEdition {
             drawText(
                 "1 / \(edition)",
                 in: ctx,
-                fontSize: 26,
-                kern: 3,
-                baseline: c.editionPosition.y,
-                centerX: nil,
-                rightX: c.editionPosition.x,
-                gray: 0.46
+                fontSize: 20,
+                kern: 2,
+                baseline: c.editionBaseline,
+                rightX: width - sideMargin,
+                gray: 0.62
             )
         }
         return ctx.makeImage()!
     }
 
-    /// 生成整版海报 SVG（真矢量：线稿路径 + 框 + 题跋 + 版号）
+    /// 生成整版海报 SVG（真矢量：线稿路径 + 题跋 + 印痕 + 版号）
     public static func buildSVG(
         result: PipelineResult,
         params: ProcessingParams,
@@ -215,21 +211,13 @@ public enum PosterRenderer {
         let ox = c.artRect.minX - crop.minX * s
         let oy = height - c.artRect.maxY - crop.minY * s
 
-        let cap: CGFloat = c.frame.width * 0.13
-        let svgTop = height - c.frame.maxY
-        let svgBottom = height - c.frame.minY
         let quoteY = height - c.quoteBaseline
-        let editionY = height - c.editionPosition.y
+        let editionY = height - c.editionBaseline
         let colophonY = height - c.colophonPosition.y
 
         var out: [String] = [
             "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"\(Int(width))\" height=\"\(Int(height))\" viewBox=\"0 0 \(Int(width)) \(Int(height))\">",
             "<rect width=\"\(Int(width))\" height=\"\(Int(height))\" fill=\"#ffffff\"/>",
-            "<g fill=\"none\" stroke=\"#000000\" stroke-width=\"\(fmt(c.frameLinePx))\" stroke-linecap=\"square\">",
-            "<path d=\"M\(fmt(c.frame.minX)) \(fmt(svgTop)) L\(fmt(c.frame.minX)) \(fmt(svgBottom)) L\(fmt(c.frame.maxX)) \(fmt(svgBottom)) L\(fmt(c.frame.maxX)) \(fmt(svgTop))\"/>",
-            "<path d=\"M\(fmt(c.frame.minX)) \(fmt(svgTop)) L\(fmt(c.frame.minX + cap)) \(fmt(svgTop))\"/>",
-            "<path d=\"M\(fmt(c.frame.maxX - cap)) \(fmt(svgTop)) L\(fmt(c.frame.maxX)) \(fmt(svgTop))\"/>",
-            "</g>",
             "<g transform=\"translate(\(fmt(ox)) \(fmt(oy))) scale(\(fmt(s)))\" fill=\"#000000\">"
         ]
         for seg in result.segments where seg.points.count >= 2 {
@@ -255,36 +243,13 @@ public enum PosterRenderer {
             out.append("<text x=\"\(fmt(c.colophonPosition.x))\" y=\"\(fmt(colophonY))\" text-anchor=\"start\" font-family=\"Songti SC, STSong, serif\" font-size=\"20\" letter-spacing=\"2\" fill=\"#949494\">\(escape(text))</text>")
         }
         if let quote, !quote.isEmpty {
-            out.append("<text x=\"\(fmt(c.frame.maxX))\" y=\"\(fmt(quoteY))\" text-anchor=\"end\" font-family=\"Songti SC, STSong, serif\" font-size=\"\(Int(c.quoteFontPx))\" letter-spacing=\"5\" fill=\"#474747\">\(escape(quote))</text>")
+            out.append("<text x=\"\(fmt(width - sideMargin))\" y=\"\(fmt(quoteY))\" text-anchor=\"end\" font-family=\"Songti SC, STSong, serif\" font-size=\"\(Int(c.quoteFontPx))\" letter-spacing=\"5\" fill=\"#4D4D4D\">\(escape(quote))</text>")
         }
         if layout.showEdition {
-            out.append("<text x=\"\(fmt(c.editionPosition.x))\" y=\"\(fmt(editionY))\" text-anchor=\"end\" font-family=\"Songti SC, STSong, serif\" font-size=\"26\" letter-spacing=\"3\" fill=\"#757575\">1 / \(edition)</text>")
+            out.append("<text x=\"\(fmt(width - sideMargin))\" y=\"\(fmt(editionY))\" text-anchor=\"end\" font-family=\"Songti SC, STSong, serif\" font-size=\"20\" letter-spacing=\"2\" fill=\"#9E9E9E\">1 / \(edition)</text>")
         }
         out.append("</svg>")
         return out.joined(separator: "\n")
-    }
-
-    private static func strokeOpenFrame(
-        _ frame: CGRect, lineWidth: CGFloat, in ctx: CGContext
-    ) {
-        let cap = frame.width * 0.13
-        let h = lineWidth / 2
-        ctx.saveGState()
-        ctx.setStrokeColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1))
-        ctx.setLineWidth(lineWidth)
-        ctx.setLineCap(.butt)
-        ctx.move(to: CGPoint(x: frame.minX + h, y: frame.maxY - h))
-        ctx.addLine(to: CGPoint(x: frame.minX + h, y: frame.minY + h))
-        ctx.addLine(to: CGPoint(x: frame.maxX - h, y: frame.minY + h))
-        ctx.addLine(to: CGPoint(x: frame.maxX - h, y: frame.maxY - h))
-        ctx.strokePath()
-        ctx.beginPath()
-        ctx.move(to: CGPoint(x: frame.minX + h, y: frame.maxY - h))
-        ctx.addLine(to: CGPoint(x: frame.minX + cap, y: frame.maxY - h))
-        ctx.move(to: CGPoint(x: frame.maxX - cap, y: frame.maxY - h))
-        ctx.addLine(to: CGPoint(x: frame.maxX - h, y: frame.maxY - h))
-        ctx.strokePath()
-        ctx.restoreGState()
     }
 
     // MARK: - 文字绘制

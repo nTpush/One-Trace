@@ -66,13 +66,10 @@ struct FinalWorkView: View {
                         .fill(Theme.hairline)
                         .frame(height: 0.5)
 
-                    HairlineSlider(title: "天地留白", value: $store.posterLayout.margin) {
+                    HairlineSlider(title: "一笔大小", value: $store.posterLayout.margin) {
                         store.updatePoster()
                     }
-                    HairlineSlider(title: "框线", value: $store.posterLayout.frameWeight) {
-                        store.updatePoster()
-                    }
-                    HairlineSlider(title: "题跋位置", value: $store.posterLayout.quoteOffset) {
+                    HairlineSlider(title: "落款高低", value: $store.posterLayout.quoteOffset) {
                         store.updatePoster()
                     }
 

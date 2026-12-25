@@ -149,7 +149,7 @@ final class AppStore: ObservableObject {
         let layout = posterLayout
         var parts: [String] = [algorithm.rawValue, quote ?? ""]
         parts += [params.reduction, Double(params.lineWidth), params.hatching].map { String($0) }
-        parts += [layout.margin, layout.frameWeight, layout.quoteOffset].map { String($0) }
+        parts += [layout.margin, layout.quoteOffset].map { String($0) }
         parts += [String(layout.showLineage), String(layout.showEdition)]
         parts += [source.map { String(ObjectIdentifier($0).hashValue) } ?? ""]
         return parts.joined(separator: "|")

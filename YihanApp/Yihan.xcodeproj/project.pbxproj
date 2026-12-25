@@ -36,6 +36,7 @@
 		D0000000000000000000010 /* sample_landmarks.json in Resources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000010 /* sample_landmarks.json */; };
 		D0000000000000000000011 /* studio.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000011 /* studio.jpg */; };
 		D0000000000000000000015 /* wall.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000015 /* wall.jpg */; };
+		D0000000000000000000018 /* plinth.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000018 /* plinth.jpg */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -68,6 +69,7 @@
 		C0000000000000000000000E /* sample.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = sample.jpg; sourceTree = "<group>"; };
 		C00000000000000000000011 /* studio.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = studio.jpg; sourceTree = "<group>"; };
 		C00000000000000000000015 /* wall.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = wall.jpg; sourceTree = "<group>"; };
+		C00000000000000000000018 /* plinth.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = plinth.jpg; sourceTree = "<group>"; };
 		C0000000000000000000000F /* Yihan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Yihan.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C00000000000000000000010 /* sample_landmarks.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = sample_landmarks.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -133,6 +135,7 @@
 				C00000000000000000000010 /* sample_landmarks.json */,
 				C00000000000000000000011 /* studio.jpg */,
 				C00000000000000000000015 /* wall.jpg */,
+				C00000000000000000000018 /* plinth.jpg */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -224,6 +227,7 @@
 				D0000000000000000000010 /* sample_landmarks.json in Resources */,
 				D0000000000000000000011 /* studio.jpg in Resources */,
 				D0000000000000000000015 /* wall.jpg in Resources */,
+				D0000000000000000000018 /* plinth.jpg in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

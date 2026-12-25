@@ -4,6 +4,8 @@ struct FinalWorkView: View {
     @EnvironmentObject var store: AppStore
     @State private var showTuning = false
     @State private var showInscribe = false
+    @State private var show3D = false
+    @State private var line3DData: Line3DData?
     let onLeave: () -> Void
 
     var body: some View {
@@ -19,7 +21,7 @@ struct FinalWorkView: View {
                 }
 
                 VStack(spacing: 14) {
-                    HStack(spacing: 14) {
+                    HStack(spacing: 10) {
                         Text(store.quoteDeclined ? "此刻无题" : "轻点画面 · 换一句")
                             .font(Theme.quoteFont)
                             .tracking(3)
@@ -36,6 +38,20 @@ struct FinalWorkView: View {
                                 .foregroundColor(Theme.ink)
                         }
                         .buttonStyle(QuietPressStyle())
+
+                        if store.algorithm == .singleLine, store.currentResult != nil {
+                            Rectangle()
+                                .fill(Theme.faint)
+                                .frame(width: 0.5, height: 10)
+
+                            Button { open3D() } label: {
+                                Text("立体观看")
+                                    .font(Theme.quoteFont)
+                                    .tracking(3)
+                                    .foregroundColor(Theme.ink)
+                            }
+                            .buttonStyle(QuietPressStyle())
+                        }
                     }
 
                     HStack(spacing: 0) {
@@ -110,6 +126,10 @@ struct FinalWorkView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                     .padding(.bottom, showTuning ? 300 : 100)
             }
+
+            if show3D, let data = line3DData {
+                Ink3DView(data: data) { show3D = false }
+            }
         }
         .preferredColorScheme(.light)
         .navigationBarHidden(true)
@@ -128,5 +148,13 @@ struct FinalWorkView: View {
         .onAppear {
             if store.quote == nil && !store.quoteDeclined { store.changeQuote() }
         }
+    }
+
+    private func open3D() {
+        guard let result = store.currentResult, result.algorithm == .singleLine,
+              let data = Line3DBuilder.build(from: result, lineWidth: store.params.lineWidth)
+        else { return }
+        line3DData = data
+        show3D = true
     }
 }

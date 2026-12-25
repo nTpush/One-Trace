@@ -231,7 +231,9 @@ struct AlgorithmView: View {
             guard !Task.isCancelled else { return }
             await store.regenerateCurrent()
             guard !Task.isCancelled else { return }
-            startReveal()
+            // 调笔法后直接停在最终稿，不重播三段扫描动画，让滑杆变化即时可见
+            withAnimation(nil) { compare = false }
+            finishReveal()
         }
     }
 

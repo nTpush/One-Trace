@@ -38,7 +38,14 @@ public enum SingleLineBuilder {
     ) -> [Contour] {
         guard !contours.isEmpty else { return [] }
         let r = max(0, min(1, reduction))
-        let target = max(8, min(contours.count, 110, Int(round(Double(contours.count) * (1.0 - r * 0.88)))))
+        // 轮廓总量可达数千条，固定上限会让滑杆失效；改为按保留比例非线性映射到有效笔画区间
+        let maxKeep = min(380, max(40, Int(round(Double(contours.count) * 0.09))))
+        let minKeep = min(maxKeep, 28)
+        let t = 1.0 - r
+        let target = max(
+            minKeep,
+            min(contours.count, Int(round(Double(minKeep) + Double(maxKeep - minKeep) * pow(t, 1.5))))
+        )
         let faceBox = face?.boundingBox
         func rank(_ c: Contour) -> Double {
             let lengthBonus = 1.0 + min(1.0, Double(c.points.count) / 28.0) * 0.65
@@ -83,7 +90,7 @@ public enum SingleLineBuilder {
             return SingleLineResult(path: [], bridgeRanges: [], widths: [])
         }
         // 过滤过短轮廓，避免噪点
-        let usable = Array(contours.filter { $0.points.count >= 2 }.sorted { $0.significance > $1.significance }.prefix(130))
+        let usable = Array(contours.filter { $0.points.count >= 2 }.sorted { $0.significance > $1.significance }.prefix(400))
         guard !usable.isEmpty else {
             return SingleLineResult(path: [], bridgeRanges: [], widths: [])
         }
@@ -115,7 +122,7 @@ public enum SingleLineBuilder {
         }
         // 2-opt 优化桥接总长：只计算受影响的局部边，复杂度 O(k²)
         order = ordered
-        if order.count > 2 && order.count <= 140 {
+        if order.count > 2 && order.count <= 220 {
             var improved = true
             var passes = 0
             while improved && passes < 4 {

@@ -1,0 +1,778 @@
+{
+  "height" : 1626,
+  "landmarks" : [
+    {
+      "index" : 0,
+      "label" : "脸部轮廓 #0",
+      "region" : "faceContour",
+      "regionIndex" : 0,
+      "x" : 1124.8681640624998,
+      "y" : 645.74217134714127
+    },
+    {
+      "index" : 1,
+      "label" : "脸部轮廓 #1",
+      "region" : "faceContour",
+      "regionIndex" : 1,
+      "x" : 1121.6923828125,
+      "y" : 695.49609375
+    },
+    {
+      "index" : 2,
+      "label" : "脸部轮廓 #2",
+      "region" : "faceContour",
+      "regionIndex" : 2,
+      "x" : 1117.4580078125,
+      "y" : 745.316162109375
+    },
+    {
+      "index" : 3,
+      "label" : "脸部轮廓 #3",
+      "region" : "faceContour",
+      "regionIndex" : 3,
+      "x" : 1108.9892578125,
+      "y" : 794.34228515625
+    },
+    {
+      "index" : 4,
+      "label" : "脸部轮廓 #4",
+      "region" : "faceContour",
+      "regionIndex" : 4,
+      "x" : 1099.4619140625,
+      "y" : 843.56689453125
+    },
+    {
+      "index" : 5,
+      "label" : "脸部轮廓 #5",
+      "region" : "faceContour",
+      "regionIndex" : 5,
+      "x" : 1086.7587890625,
+      "y" : 891.28628361225128
+    },
+    {
+      "index" : 6,
+      "label" : "脸部轮廓 #6",
+      "region" : "faceContour",
+      "regionIndex" : 6,
+      "x" : 1071.9384765625,
+      "y" : 938.47640812397003
+    },
+    {
+      "index" : 7,
+      "label" : "脸部轮廓 #7",
+      "region" : "faceContour",
+      "regionIndex" : 7,
+      "x" : 1052.8837890624998,
+      "y" : 983.896728515625
+    },
+    {
+      "index" : 8,
+      "label" : "脸部轮廓 #8",
+      "region" : "faceContour",
+      "regionIndex" : 8,
+      "x" : 1031.447265625,
+      "y" : 1028.1591796875
+    },
+    {
+      "index" : 9,
+      "label" : "脸部轮廓 #9",
+      "region" : "faceContour",
+      "regionIndex" : 9,
+      "x" : 1003.6591796875,
+      "y" : 1068.5180987119675
+    },
+    {
+      "index" : 10,
+      "label" : "脸部轮廓 #10",
+      "region" : "faceContour",
+      "regionIndex" : 10,
+      "x" : 973.09228515625,
+      "y" : 1107.5537109375
+    },
+    {
+      "index" : 11,
+      "label" : "脸部轮廓 #11",
+      "region" : "faceContour",
+      "regionIndex" : 11,
+      "x" : 937.232421875,
+      "y" : 1142.4873046875
+    },
+    {
+      "index" : 12,
+      "label" : "脸部轮廓 #12",
+      "region" : "faceContour",
+      "regionIndex" : 12,
+      "x" : 899.9169921875,
+      "y" : 1175.8330078125
+    },
+    {
+      "index" : 13,
+      "label" : "脸部轮廓 #13",
+      "region" : "faceContour",
+      "regionIndex" : 13,
+      "x" : 859.6904296875,
+      "y" : 1205.4736651182175
+    },
+    {
+      "index" : 14,
+      "label" : "脸部轮廓 #14",
+      "region" : "faceContour",
+      "regionIndex" : 14,
+      "x" : 818.074462890625,
+      "y" : 1231.6738604307175
+    },
+    {
+      "index" : 15,
+      "label" : "脸部轮廓 #15",
+      "region" : "faceContour",
+      "regionIndex" : 15,
+      "x" : 770.53698730468739,
+      "y" : 1245.7001953125
+    },
+    {
+      "index" : 16,
+      "label" : "脸部轮廓 #16",
+      "region" : "faceContour",
+      "regionIndex" : 16,
+      "x" : 721.67833709716786,
+      "y" : 1252.5810223817825
+    },
+    {
+      "index" : 17,
+      "label" : "脸部轮廓 #17",
+      "region" : "faceContour",
+      "regionIndex" : 17,
+      "x" : 676.355224609375,
+      "y" : 1243.0536786317825
+    },
+    {
+      "index" : 18,
+      "label" : "脸部轮廓 #18",
+      "region" : "faceContour",
+      "regionIndex" : 18,
+      "x" : 634.011474609375,
+      "y" : 1225.3222979307175
+    },
+    {
+      "index" : 19,
+      "label" : "脸部轮廓 #19",
+      "region" : "faceContour",
+      "regionIndex" : 19,
+      "x" : 598.87939453124989,
+      "y" : 1197.0048505067825
+    },
+    {
+      "index" : 20,
+      "label" : "脸部轮廓 #20",
+      "region" : "faceContour",
+      "regionIndex" : 20,
+      "x" : 565.53369140624989,
+      "y" : 1164.9824541807175
+    },
+    {
+      "index" : 21,
+      "label" : "脸部轮廓 #21",
+      "region" : "faceContour",
+      "regionIndex" : 21,
+      "x" : 533.908203125,
+      "y" : 1130.3134442567825
+    },
+    {
+      "index" : 22,
+      "label" : "脸部轮廓 #22",
+      "region" : "faceContour",
+      "regionIndex" : 22,
+      "x" : 503.208984375,
+      "y" : 1094.7182940244675
+    },
+    {
+      "index" : 23,
+      "label" : "脸部轮廓 #23",
+      "region" : "faceContour",
+      "regionIndex" : 23,
+      "x" : 477.2734375,
+      "y" : 1055.0210283994675
+    },
+    {
+      "index" : 24,
+      "label" : "脸部轮廓 #24",
+      "region" : "faceContour",
+      "regionIndex" : 24,
+      "x" : 452.79345703124994,
+      "y" : 1014.7944012880325
+    },
+    {
+      "index" : 25,
+      "label" : "脸部轮廓 #25",
+      "region" : "faceContour",
+      "regionIndex" : 25,
+      "x" : 433.0771484375,
+      "y" : 971.590576171875
+    },
+    {
+      "index" : 26,
+      "label" : "脸部轮廓 #26",
+      "region" : "faceContour",
+      "regionIndex" : 26,
+      "x" : 414.81640625,
+      "y" : 927.36117374897003
+    },
+    {
+      "index" : 27,
+      "label" : "脸部轮廓 #27",
+      "region" : "faceContour",
+      "regionIndex" : 27,
+      "x" : 399.73144531249994,
+      "y" : 882.09185028076172
+    },
+    {
+      "index" : 28,
+      "label" : "脸部轮廓 #28",
+      "region" : "faceContour",
+      "regionIndex" : 28,
+      "x" : 385.96972656249994,
+      "y" : 836.09060847759247
+    },
+    {
+      "index" : 29,
+      "label" : "脸部轮廓 #29",
+      "region" : "faceContour",
+      "regionIndex" : 29,
+      "x" : 375.119140625,
+      "y" : 788.91700834035873
+    },
+    {
+      "index" : 30,
+      "label" : "脸部轮廓 #30",
+      "region" : "faceContour",
+      "regionIndex" : 30,
+      "x" : 365.32714843749994,
+      "y" : 741.28028959035873
+    },
+    {
+      "index" : 31,
+      "label" : "脸部轮廓 #31",
+      "region" : "faceContour",
+      "regionIndex" : 31,
+      "x" : 360.82812499999994,
+      "y" : 692.84962552785873
+    },
+    {
+      "index" : 32,
+      "label" : "脸部轮廓 #32",
+      "region" : "faceContour",
+      "regionIndex" : 32,
+      "x" : 357.12304687499994,
+      "y" : 644.28662109375
+    },
+    {
+      "index" : 33,
+      "label" : "左眉 #0",
+      "region" : "leftEyebrow",
+      "regionIndex" : 0,
+      "x" : 390.46874999999994,
+      "y" : 555.76171875
+    },
+    {
+      "index" : 34,
+      "label" : "左眉 #1",
+      "region" : "leftEyebrow",
+      "regionIndex" : 1,
+      "x" : 502.28271484375,
+      "y" : 533.00193697214127
+    },
+    {
+      "index" : 35,
+      "label" : "左眉 #2",
+      "region" : "leftEyebrow",
+      "regionIndex" : 2,
+      "x" : 611.71484375,
+      "y" : 568.20021146535873
+    },
+    {
+      "index" : 36,
+      "label" : "左眉 #3",
+      "region" : "leftEyebrow",
+      "regionIndex" : 3,
+      "x" : 604.503173828125,
+      "y" : 605.25096040964127
+    },
+    {
+      "index" : 37,
+      "label" : "左眉 #4",
+      "region" : "leftEyebrow",
+      "regionIndex" : 4,
+      "x" : 499.90087890625,
+      "y" : 574.81640625
+    },
+    {
+      "index" : 38,
+      "label" : "左眉 #5",
+      "region" : "leftEyebrow",
+      "regionIndex" : 5,
+      "x" : 392.8505859375,
+      "y" : 580.63865572214127
+    },
+    {
+      "index" : 39,
+      "label" : "右眉 #0",
+      "region" : "rightEyebrow",
+      "regionIndex" : 0,
+      "x" : 1026.9482421875,
+      "y" : 562.64259427785873
+    },
+    {
+      "index" : 40,
+      "label" : "右眉 #1",
+      "region" : "rightEyebrow",
+      "regionIndex" : 1,
+      "x" : 902.82812500000011,
+      "y" : 532.7373046875
+    },
+    {
+      "index" : 41,
+      "label" : "右眉 #2",
+      "region" : "rightEyebrow",
+      "regionIndex" : 2,
+      "x" : 780.097412109375,
+      "y" : 566.61232084035873
+    },
+    {
+      "index" : 42,
+      "label" : "右眉 #3",
+      "region" : "rightEyebrow",
+      "regionIndex" : 3,
+      "x" : 787.639892578125,
+      "y" : 605.51564115285873
+    },
+    {
+      "index" : 43,
+      "label" : "右眉 #4",
+      "region" : "rightEyebrow",
+      "regionIndex" : 4,
+      "x" : 903.357421875,
+      "y" : 576.13966459035873
+    },
+    {
+      "index" : 44,
+      "label" : "右眉 #5",
+      "region" : "rightEyebrow",
+      "regionIndex" : 5,
+      "x" : 1024.037109375,
+      "y" : 586.99021822214127
+    },
+    {
+      "index" : 45,
+      "label" : "左眼 #0",
+      "region" : "leftEye",
+      "regionIndex" : 0,
+      "x" : 466.55517578125,
+      "y" : 672.33933931589127
+    },
+    {
+      "index" : 46,
+      "label" : "左眼 #1",
+      "region" : "leftEye",
+      "regionIndex" : 1,
+      "x" : 510.35449218749994,
+      "y" : 653.94630521535873
+    },
+    {
+      "index" : 47,
+      "label" : "左眼 #2",
+      "region" : "leftEye",
+      "regionIndex" : 2,
+      "x" : 573.8701171875,
+      "y" : 661.22410494089127
+    },
+    {
+      "index" : 48,
+      "label" : "左眼 #3",
+      "region" : "leftEye",
+      "regionIndex" : 3,
+      "x" : 610.987060546875,
+      "y" : 689.01219087839127
+    },
+    {
+      "index" : 49,
+      "label" : "左眼 #4",
+      "region" : "leftEye",
+      "regionIndex" : 4,
+      "x" : 565.00439453125,
+      "y" : 700.92137056589127
+    },
+    {
+      "index" : 50,
+      "label" : "左眼 #5",
+      "region" : "leftEye",
+      "regionIndex" : 5,
+      "x" : 503.4736328125,
+      "y" : 698.93650728464127
+    },
+    {
+      "index" : 51,
+      "label" : "右眼 #0",
+      "region" : "rightEye",
+      "regionIndex" : 0,
+      "x" : 954.56689453125,
+      "y" : 671.677734375
+    },
+    {
+      "index" : 52,
+      "label" : "右眼 #1",
+      "region" : "rightEye",
+      "regionIndex" : 1,
+      "x" : 907.72412109375011,
+      "y" : 652.75538724660873
+    },
+    {
+      "index" : 53,
+      "label" : "右眼 #2",
+      "region" : "rightEye",
+      "regionIndex" : 2,
+      "x" : 840.966552734375,
+      "y" : 656.85740572214127
+    },
+    {
+      "index" : 54,
+      "label" : "右眼 #3",
+      "region" : "rightEye",
+      "regionIndex" : 3,
+      "x" : 801.00463867187511,
+      "y" : 685.57177734375
+    },
+    {
+      "index" : 55,
+      "label" : "右眼 #4",
+      "region" : "rightEye",
+      "regionIndex" : 4,
+      "x" : 847.185791015625,
+      "y" : 698.40724271535873
+    },
+    {
+      "index" : 56,
+      "label" : "右眼 #5",
+      "region" : "rightEye",
+      "regionIndex" : 5,
+      "x" : 911.82617187499989,
+      "y" : 697.74558931589127
+    },
+    {
+      "index" : 57,
+      "label" : "左瞳孔 #0",
+      "region" : "leftPupil",
+      "regionIndex" : 0,
+      "x" : 537.21630859375,
+      "y" : 673.79493802785873
+    },
+    {
+      "index" : 58,
+      "label" : "右瞳孔 #0",
+      "region" : "rightPupil",
+      "regionIndex" : 0,
+      "x" : 878.2158203125,
+      "y" : 672.4716796875
+    },
+    {
+      "index" : 59,
+      "label" : "鼻梁 #0",
+      "region" : "noseCrest",
+      "regionIndex" : 0,
+      "x" : 695.0460205078125,
+      "y" : 667.44337552785873
+    },
+    {
+      "index" : 60,
+      "label" : "鼻梁 #1",
+      "region" : "noseCrest",
+      "regionIndex" : 1,
+      "x" : 692.44915771484364,
+      "y" : 742.47120755910873
+    },
+    {
+      "index" : 61,
+      "label" : "鼻梁 #2",
+      "region" : "noseCrest",
+      "regionIndex" : 2,
+      "x" : 689.38916015625,
+      "y" : 820.343994140625
+    },
+    {
+      "index" : 62,
+      "label" : "鼻梁 #3",
+      "region" : "noseCrest",
+      "regionIndex" : 3,
+      "x" : 686.411865234375,
+      "y" : 895.75222599506378
+    },
+    {
+      "index" : 63,
+      "label" : "鼻梁 #4",
+      "region" : "noseCrest",
+      "regionIndex" : 4,
+      "x" : 645.12670898437489,
+      "y" : 903.03012263774872
+    },
+    {
+      "index" : 64,
+      "label" : "鼻梁 #5",
+      "region" : "noseCrest",
+      "regionIndex" : 5,
+      "x" : 744.4029541015625,
+      "y" : 898.74609375
+    },
+    {
+      "index" : 65,
+      "label" : "鼻部 #1",
+      "region" : "nose",
+      "regionIndex" : 1,
+      "x" : 644.92822265625,
+      "y" : 774.49365234375
+    },
+    {
+      "index" : 66,
+      "label" : "鼻部 #2",
+      "region" : "nose",
+      "regionIndex" : 2,
+      "x" : 626.60131835937489,
+      "y" : 853.01156795024872
+    },
+    {
+      "index" : 67,
+      "label" : "鼻部 #3",
+      "region" : "nose",
+      "regionIndex" : 3,
+      "x" : 631.629638671875,
+      "y" : 930.63619816303253
+    },
+    {
+      "index" : 68,
+      "label" : "鼻部 #4",
+      "region" : "nose",
+      "regionIndex" : 4,
+      "x" : 663.519775390625,
+      "y" : 937.71560847759247
+    },
+    {
+      "index" : 69,
+      "label" : "鼻部 #5",
+      "region" : "nose",
+      "regionIndex" : 5,
+      "x" : 695.92266845703125,
+      "y" : 945.787353515625
+    },
+    {
+      "index" : 70,
+      "label" : "鼻部 #6",
+      "region" : "nose",
+      "regionIndex" : 6,
+      "x" : 733.783935546875,
+      "y" : 936.0615234375
+    },
+    {
+      "index" : 71,
+      "label" : "鼻部 #7",
+      "region" : "nose",
+      "regionIndex" : 7,
+      "x" : 772.091796875,
+      "y" : 928.84982120990753
+    },
+    {
+      "index" : 72,
+      "label" : "鼻部 #8",
+      "region" : "nose",
+      "regionIndex" : 8,
+      "x" : 772.95190429687489,
+      "y" : 852.33334171772003
+    },
+    {
+      "index" : 73,
+      "label" : "鼻部 #9",
+      "region" : "nose",
+      "regionIndex" : 9,
+      "x" : 757.03991699218739,
+      "y" : 772.37644869089127
+    },
+    {
+      "index" : 74,
+      "label" : "面部中线 #0",
+      "region" : "medianLine",
+      "regionIndex" : 0,
+      "x" : 714.729248046875,
+      "y" : 214.36523437500006
+    },
+    {
+      "index" : 75,
+      "label" : "面部中线 #1",
+      "region" : "medianLine",
+      "regionIndex" : 1,
+      "x" : 694.56634521484375,
+      "y" : 588.04884427785873
+    },
+    {
+      "index" : 76,
+      "label" : "面部中线 #7",
+      "region" : "medianLine",
+      "regionIndex" : 7,
+      "x" : 698.50299072265614,
+      "y" : 1028.4238604307175
+    },
+    {
+      "index" : 77,
+      "label" : "面部中线 #8",
+      "region" : "medianLine",
+      "regionIndex" : 8,
+      "x" : 700.70288085937489,
+      "y" : 1059.2553387880325
+    },
+    {
+      "index" : 78,
+      "label" : "面部中线 #9",
+      "region" : "medianLine",
+      "regionIndex" : 9,
+      "x" : 704.66433715820301,
+      "y" : 1074.4726885557175
+    },
+    {
+      "index" : 79,
+      "label" : "面部中线 #10",
+      "region" : "medianLine",
+      "regionIndex" : 10,
+      "x" : 705.42520141601574,
+      "y" : 1136.2680341005325
+    },
+    {
+      "index" : 80,
+      "label" : "外唇 #0",
+      "region" : "outerLips",
+      "regionIndex" : 0,
+      "x" : 626.865966796875,
+      "y" : 1042.84716796875
+    },
+    {
+      "index" : 81,
+      "label" : "外唇 #1",
+      "region" : "outerLips",
+      "regionIndex" : 1,
+      "x" : 648.63330078125,
+      "y" : 1031.0702801942825
+    },
+    {
+      "index" : 82,
+      "label" : "外唇 #2",
+      "region" : "outerLips",
+      "regionIndex" : 2,
+      "x" : 672.0216064453125,
+      "y" : 1021.41064453125
+    },
+    {
+      "index" : 83,
+      "label" : "外唇 #4",
+      "region" : "outerLips",
+      "regionIndex" : 4,
+      "x" : 725.06707763671864,
+      "y" : 1021.41064453125
+    },
+    {
+      "index" : 84,
+      "label" : "外唇 #5",
+      "region" : "outerLips",
+      "regionIndex" : 5,
+      "x" : 757.03991699218739,
+      "y" : 1030.0117510557175
+    },
+    {
+      "index" : 85,
+      "label" : "外唇 #6",
+      "region" : "outerLips",
+      "regionIndex" : 6,
+      "x" : 789.62475585937489,
+      "y" : 1042.1855145692825
+    },
+    {
+      "index" : 86,
+      "label" : "外唇 #7",
+      "region" : "outerLips",
+      "regionIndex" : 7,
+      "x" : 821.11791992187489,
+      "y" : 1056.7412109375
+    },
+    {
+      "index" : 87,
+      "label" : "外唇 #8",
+      "region" : "outerLips",
+      "regionIndex" : 8,
+      "x" : 792.205078125,
+      "y" : 1097.3647137880325
+    },
+    {
+      "index" : 88,
+      "label" : "外唇 #9",
+      "region" : "outerLips",
+      "regionIndex" : 9,
+      "x" : 751.780029296875,
+      "y" : 1126.7406903505325
+    },
+    {
+      "index" : 89,
+      "label" : "外唇 #11",
+      "region" : "outerLips",
+      "regionIndex" : 11,
+      "x" : 663.35437011718761,
+      "y" : 1125.5497723817825
+    },
+    {
+      "index" : 90,
+      "label" : "外唇 #12",
+      "region" : "outerLips",
+      "regionIndex" : 12,
+      "x" : 629.31396484375,
+      "y" : 1095.1152666807175
+    },
+    {
+      "index" : 91,
+      "label" : "外唇 #13",
+      "region" : "outerLips",
+      "regionIndex" : 13,
+      "x" : 608.472900390625,
+      "y" : 1054.4916669130325
+    },
+    {
+      "index" : 92,
+      "label" : "内唇 #0",
+      "region" : "innerLips",
+      "regionIndex" : 0,
+      "x" : 662.7589111328125,
+      "y" : 1057.7998369932175
+    },
+    {
+      "index" : 93,
+      "label" : "内唇 #2",
+      "region" : "innerLips",
+      "regionIndex" : 2,
+      "x" : 747.56219482421864,
+      "y" : 1057.0058916807175
+    },
+    {
+      "index" : 94,
+      "label" : "内唇 #3",
+      "region" : "innerLips",
+      "regionIndex" : 3,
+      "x" : 749.8944091796875,
+      "y" : 1069.3120440244675
+    },
+    {
+      "index" : 95,
+      "label" : "内唇 #5",
+      "region" : "innerLips",
+      "regionIndex" : 5,
+      "x" : 665.8685302734375,
+      "y" : 1068.5180987119675
+    }
+  ],
+  "pitch" : 14.999999999999998,
+  "revision" : 4,
+  "roll" : 0,
+  "width" : 1306,
+  "yaw" : -5
+}

@@ -1,0 +1,370 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		C10000000000000000000001 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000001 /* Models.swift */; };
+		C10000000000000000000002 /* LandmarkDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000002 /* LandmarkDetector.swift */; };
+		C10000000000000000000003 /* EdgeContourExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000003 /* EdgeContourExtractor.swift */; };
+		C10000000000000000000004 /* SingleLineBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000004 /* SingleLineBuilder.swift */; };
+		C10000000000000000000005 /* Algorithms.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000005 /* Algorithms.swift */; };
+		C10000000000000000000006 /* Renderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000006 /* Renderer.swift */; };
+		C10000000000000000000007 /* PosterRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000007 /* PosterRenderer.swift */; };
+		D00000000000000000000001 /* YihanApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000001 /* YihanApp.swift */; };
+		D00000000000000000000002 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000002 /* Theme.swift */; };
+		D00000000000000000000003 /* AppStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000003 /* AppStore.swift */; };
+		D00000000000000000000004 /* QuoteLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000004 /* QuoteLibrary.swift */; };
+		D00000000000000000000005 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000005 /* Components.swift */; };
+		D00000000000000000000006 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000006 /* HomeView.swift */; };
+		D00000000000000000000007 /* PhotoSelectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000007 /* PhotoSelectView.swift */; };
+		D00000000000000000000008 /* FullLinesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000008 /* FullLinesView.swift */; };
+		D00000000000000000000009 /* AlgorithmView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000009 /* AlgorithmView.swift */; };
+		D0000000000000000000000A /* FinalWorkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0000000000000000000000A /* FinalWorkView.swift */; };
+		D0000000000000000000000B /* GalleryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0000000000000000000000B /* GalleryView.swift */; };
+		D00000000000000000000014 /* InscribeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000014 /* InscribeView.swift */; };
+		D0000000000000000000000F /* FaceDetectionOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000012 /* FaceDetectionOverlay.swift */; };
+		D00000000000000000000012 /* GenerationLoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000013 /* GenerationLoadingView.swift */; };
+		D00000000000000000000016 /* InfoPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000016 /* InfoPages.swift */; };
+		D000000000000000000000D /* quotes.txt in Resources */ = {isa = PBXBuildFile; fileRef = C0000000000000000000000D /* quotes.txt */; };
+		D000000000000000000000E /* sample.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C0000000000000000000000E /* sample.jpg */; };
+		D0000000000000000000010 /* sample_landmarks.json in Resources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000010 /* sample_landmarks.json */; };
+		D0000000000000000000011 /* studio.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000011 /* studio.jpg */; };
+		D0000000000000000000015 /* wall.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C00000000000000000000015 /* wall.jpg */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		C20000000000000000000001 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		C20000000000000000000002 /* LandmarkDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LandmarkDetector.swift; sourceTree = "<group>"; };
+		C20000000000000000000003 /* EdgeContourExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EdgeContourExtractor.swift; sourceTree = "<group>"; };
+		C20000000000000000000004 /* SingleLineBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SingleLineBuilder.swift; sourceTree = "<group>"; };
+		C20000000000000000000005 /* Algorithms.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Algorithms.swift; sourceTree = "<group>"; };
+		C20000000000000000000006 /* Renderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Renderer.swift; sourceTree = "<group>"; };
+		C20000000000000000000007 /* PosterRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PosterRenderer.swift; sourceTree = "<group>"; };
+		C00000000000000000000001 /* YihanApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YihanApp.swift; sourceTree = "<group>"; };
+		C00000000000000000000002 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		C00000000000000000000003 /* AppStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStore.swift; sourceTree = "<group>"; };
+		C00000000000000000000004 /* QuoteLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuoteLibrary.swift; sourceTree = "<group>"; };
+		C00000000000000000000005 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		C00000000000000000000006 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		C00000000000000000000007 /* PhotoSelectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSelectView.swift; sourceTree = "<group>"; };
+		C00000000000000000000008 /* FullLinesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullLinesView.swift; sourceTree = "<group>"; };
+		C00000000000000000000009 /* AlgorithmView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlgorithmView.swift; sourceTree = "<group>"; };
+		C0000000000000000000000A /* FinalWorkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinalWorkView.swift; sourceTree = "<group>"; };
+		C0000000000000000000000B /* GalleryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryView.swift; sourceTree = "<group>"; };
+		C00000000000000000000014 /* InscribeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InscribeView.swift; sourceTree = "<group>"; };
+		C00000000000000000000012 /* FaceDetectionOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaceDetectionOverlay.swift; sourceTree = "<group>"; };
+		C00000000000000000000013 /* GenerationLoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenerationLoadingView.swift; sourceTree = "<group>"; };
+		C00000000000000000000016 /* InfoPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfoPages.swift; sourceTree = "<group>"; };
+		C0000000000000000000000C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		C0000000000000000000000D /* quotes.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = quotes.txt; sourceTree = "<group>"; };
+		C0000000000000000000000E /* sample.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = sample.jpg; sourceTree = "<group>"; };
+		C00000000000000000000011 /* studio.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = studio.jpg; sourceTree = "<group>"; };
+		C00000000000000000000015 /* wall.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = wall.jpg; sourceTree = "<group>"; };
+		C0000000000000000000000F /* Yihan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Yihan.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C00000000000000000000010 /* sample_landmarks.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = sample_landmarks.json; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		130000000000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		B00000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				B00000000000000000000002 /* Yihan */,
+				B00000000000000000000005 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B00000000000000000000002 /* Yihan */ = {
+			isa = PBXGroup;
+			children = (
+				C00000000000000000000001 /* YihanApp.swift */,
+				C00000000000000000000002 /* Theme.swift */,
+				C00000000000000000000003 /* AppStore.swift */,
+				C00000000000000000000004 /* QuoteLibrary.swift */,
+				C0000000000000000000000C /* Info.plist */,
+				B00000000000000000000003 /* Views */,
+				B00000000000000000000006 /* Core */,
+				B00000000000000000000004 /* Resources */,
+			);
+			path = Yihan;
+			sourceTree = "<group>";
+		};
+		B00000000000000000000003 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				C00000000000000000000005 /* Components.swift */,
+				C00000000000000000000006 /* HomeView.swift */,
+				C00000000000000000000007 /* PhotoSelectView.swift */,
+				C00000000000000000000008 /* FullLinesView.swift */,
+				C00000000000000000000009 /* AlgorithmView.swift */,
+				C0000000000000000000000A /* FinalWorkView.swift */,
+				C0000000000000000000000B /* GalleryView.swift */,
+				C00000000000000000000014 /* InscribeView.swift */,
+				C00000000000000000000012 /* FaceDetectionOverlay.swift */,
+				C00000000000000000000013 /* GenerationLoadingView.swift */,
+				C00000000000000000000016 /* InfoPages.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		B00000000000000000000004 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				C0000000000000000000000D /* quotes.txt */,
+				C0000000000000000000000E /* sample.jpg */,
+				C00000000000000000000010 /* sample_landmarks.json */,
+				C00000000000000000000011 /* studio.jpg */,
+				C00000000000000000000015 /* wall.jpg */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		B00000000000000000000006 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				C20000000000000000000001 /* Models.swift */,
+				C20000000000000000000002 /* LandmarkDetector.swift */,
+				C20000000000000000000003 /* EdgeContourExtractor.swift */,
+				C20000000000000000000004 /* SingleLineBuilder.swift */,
+				C20000000000000000000005 /* Algorithms.swift */,
+				C20000000000000000000006 /* Renderer.swift */,
+				C20000000000000000000007 /* PosterRenderer.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		B00000000000000000000005 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C0000000000000000000000F /* Yihan.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		E00000000000000000000001 /* Yihan */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 120000000000000000000002 /* Build configuration list for PBXNativeTarget "Yihan" */;
+			buildPhases = (
+				130000000000000000000001 /* Sources */,
+				130000000000000000000002 /* Resources */,
+				130000000000000000000003 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Yihan;
+			productName = Yihan;
+			productReference = C0000000000000000000000F /* Yihan.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F00000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					E00000000000000000000001 = {
+						CreatedOnToolsVersion = 27.3;
+					};
+				};
+			};
+			buildConfigurationList = 120000000000000000000001 /* Build configuration list for PBXProject "Yihan" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = zh_CN;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				zh_CN,
+				en,
+				Base,
+			);
+			mainGroup = B00000000000000000000001;
+			productRefGroup = B00000000000000000000005 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E00000000000000000000001 /* Yihan */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		130000000000000000000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D000000000000000000000D /* quotes.txt in Resources */,
+				D000000000000000000000E /* sample.jpg in Resources */,
+				D0000000000000000000010 /* sample_landmarks.json in Resources */,
+				D0000000000000000000011 /* studio.jpg in Resources */,
+				D0000000000000000000015 /* wall.jpg in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		130000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D00000000000000000000001 /* YihanApp.swift in Sources */,
+				D00000000000000000000002 /* Theme.swift in Sources */,
+				D00000000000000000000003 /* AppStore.swift in Sources */,
+				D00000000000000000000004 /* QuoteLibrary.swift in Sources */,
+				D00000000000000000000005 /* Components.swift in Sources */,
+				D00000000000000000000006 /* HomeView.swift in Sources */,
+				D00000000000000000000007 /* PhotoSelectView.swift in Sources */,
+				D00000000000000000000008 /* FullLinesView.swift in Sources */,
+				D00000000000000000000009 /* AlgorithmView.swift in Sources */,
+				D0000000000000000000000A /* FinalWorkView.swift in Sources */,
+				D0000000000000000000000B /* GalleryView.swift in Sources */,
+				D00000000000000000000014 /* InscribeView.swift in Sources */,
+				D0000000000000000000000F /* FaceDetectionOverlay.swift in Sources */,
+				D00000000000000000000012 /* GenerationLoadingView.swift in Sources */,
+				D00000000000000000000016 /* InfoPages.swift in Sources */,
+				C10000000000000000000001 /* Models.swift in Sources */,
+				C10000000000000000000002 /* LandmarkDetector.swift in Sources */,
+				C10000000000000000000003 /* EdgeContourExtractor.swift in Sources */,
+				C10000000000000000000004 /* SingleLineBuilder.swift in Sources */,
+				C10000000000000000000005 /* Algorithms.swift in Sources */,
+				C10000000000000000000006 /* Renderer.swift in Sources */,
+				C10000000000000000000007 /* PosterRenderer.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		110000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				OTHER_SWIFT_FLAGS = "-disable-sandbox";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		110000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				OTHER_SWIFT_FLAGS = "-disable-sandbox";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		110000000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Yihan/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.yihan.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		110000000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Yihan/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.yihan.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		120000000000000000000001 /* Build configuration list for PBXProject "Yihan" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				110000000000000000000001 /* Debug */,
+				110000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		120000000000000000000002 /* Build configuration list for PBXNativeTarget "Yihan" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				110000000000000000000003 /* Debug */,
+				110000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = F00000000000000000000001 /* Project object */;
+}

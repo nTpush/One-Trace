@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>一痕 · 照片转线条肖像</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <div class="brand">
+        <div class="seal" aria-hidden="true">痕</div>
+        <div class="brand-text">
+          <h1>一痕</h1>
+          <p>以线描形 · 人物照片转线条肖像</p>
+        </div>
+      </div>
+      <div class="masthead-right">
+        <span class="privacy-tag"><span class="dot"></span>本地运算 · 照片不上传</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- 左侧：画布区 -->
+      <section class="stage-panel">
+        <div class="view-bar">
+          <div class="tabs" role="tablist" aria-label="视图切换">
+            <button class="tab active" data-view="portrait" role="tab">线条肖像</button>
+            <button class="tab" data-view="analysis" role="tab">特征点 · 轮廓</button>
+            <button class="tab" data-view="compare" role="tab">对比</button>
+            <button class="tab" data-view="original" role="tab">原图</button>
+          </div>
+          <div class="view-actions">
+            <button id="replaceBtn" class="ghost-btn" title="更换照片">更换照片</button>
+          </div>
+        </div>
+
+        <div class="stage" id="stage">
+          <!-- 上传态 -->
+          <div class="dropzone" id="dropZone">
+            <div class="dropzone-inner">
+              <svg class="drop-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <rect x="8" y="11" width="48" height="42" rx="3" stroke="currentColor" stroke-width="1.4"/>
+                <circle cx="24" cy="26" r="5" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M12 46l13-13 9 8 7-6 11 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M44 21v9M39.5 25.5h9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+              </svg>
+              <h2>落下一张人物照片</h2>
+              <p>拖入图片、点击选择，或直接 <kbd>⌘ V</kbd> 粘贴</p>
+              <div class="drop-buttons">
+                <button id="chooseBtn" class="primary-btn">选择照片</button>
+                <button id="sampleBtn" class="secondary-btn">试试示例人像</button>
+              </div>
+              <p class="drop-hint">支持 JPG / PNG / WebP · 建议正面清晰人像 · 全程在浏览器本地完成</p>
+            </div>
+          </div>
+
+          <!-- 处理态 / 结果态 -->
+          <div class="canvas-area hidden" id="canvasArea">
+            <div class="canvas-frame" id="canvasFrame">
+              <canvas id="mainCanvas"></canvas>
+              <!-- 对比模式覆盖层 -->
+              <div class="compare-layer hidden" id="compareLayer">
+                <canvas id="compareCanvas"></canvas>
+                <div class="compare-divider" id="compareDivider">
+                  <span class="compare-knob">⇄</span>
+                </div>
+                <span class="compare-label left">原图</span>
+                <span class="compare-label right">线条</span>
+              </div>
+              <div class="busy hidden" id="busy">
+                <div class="spinner"></div>
+                <span id="busyText">正在提取轮廓…</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pipeline" id="pipeline">
+          <div class="pipe-step"><span class="pipe-num">01</span><span>灰度 · 双边平滑</span></div>
+          <span class="pipe-arrow">→</span>
+          <div class="pipe-step"><span class="pipe-num">02</span><span>梯度 · 特征点</span></div>
+          <span class="pipe-arrow">→</span>
+          <div class="pipe-step"><span class="pipe-num">03</span><span>轮廓追踪 · 简化</span></div>
+          <span class="pipe-arrow">→</span>
+          <div class="pipe-step"><span class="pipe-num">04</span><span>排线 · 落墨</span></div>
+          <div class="pipe-stats" id="pipeStats">
+            <span>特征点 <b id="statPoints">—</b></span>
+            <span>轮廓 <b id="statContours">—</b></span>
+            <span>耗时 <b id="statTime">—</b></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右侧：参数控制台 -->
+      <aside class="control-panel">
+        <div class="panel-head">
+          <h3>笔法参数</h3>
+          <button id="resetBtn" class="text-btn">恢复默认</button>
+        </div>
+
+        <div class="control-group">
+          <label class="slider-row" for="detail">
+            <span>细节程度</span><output id="detailVal">62</output>
+          </label>
+          <input type="range" id="detail" min="10" max="100" value="62" />
+          <p class="control-note">越高保留越多细纹与发丝，越低越凝练</p>
+        </div>
+
+        <div class="control-group">
+          <label class="slider-row" for="smooth">
+            <span>平滑去噪</span><output id="smoothVal">45</output>
+          </label>
+          <input type="range" id="smooth" min="0" max="100" value="45" />
+          <p class="control-note">抑制皮肤噪点，让轮廓线更干净</p>
+        </div>
+
+        <div class="control-group">
+          <label class="slider-row" for="weight">
+            <span>线条粗细</span><output id="weightVal">1.4</output>
+          </label>
+          <input type="range" id="weight" min="6" max="34" value="14" />
+        </div>
+
+        <div class="control-group">
+          <label class="slider-row" for="hatch">
+            <span>排线阴影</span><output id="hatchVal">35</output>
+          </label>
+          <input type="range" id="hatch" min="0" max="100" value="35" />
+          <p class="control-note">以疏密斜线表现明暗层次</p>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="control-group">
+          <span class="group-title">墨色</span>
+          <div class="swatches" id="inkSwatches">
+            <button class="swatch active" data-ink="#1f1d1a" style="--c:#1f1d1a" title="松烟墨"></button>
+            <button class="swatch" data-ink="#4a3528" style="--c:#4a3528" title="焦褐"></button>
+            <button class="swatch" data-ink="#243b53" style="--c:#243b53" title="靛青"></button>
+            <button class="swatch" data-ink="#8c3329" style="--c:#8c3329" title="朱砂"></button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="group-title">纸色</span>
+          <div class="swatches papers" id="paperSwatches">
+            <button class="swatch active" data-paper="#faf8f3" style="--c:#faf8f3" title="宣纸白"></button>
+            <button class="swatch" data-paper="#f1e9d8" style="--c:#f1e9d8" title="米黄"></button>
+            <button class="swatch" data-paper="#eceff1" style="--c:#eceff1" title="冷灰"></button>
+            <button class="swatch" data-paper="transparent" style="--c:transparent" title="透明"></button>
+          </div>
+        </div>
+
+        <div class="control-group toggle-row">
+          <div>
+            <span class="group-title">显示特征关键点</span>
+            <p class="control-note">在肖像上标注算法提取的点位</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="showPoints" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="export-block">
+          <button id="exportPng" class="primary-btn full" disabled>导出 PNG 肖像</button>
+          <div class="export-sub">
+            <button id="exportSvg" class="secondary-btn" disabled>导出 SVG 矢量</button>
+            <button id="exportAnalysis" class="secondary-btn" disabled>导出分析图</button>
+          </div>
+          <p class="export-note">SVG 为真实轮廓矢量路径，可导入 Illustrator / Figma 二次创作</p>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span>一痕 · YIHAN</span>
+      <span>算法链路：双边滤波 → Canny 梯度 → 结构张量关键点 → 轮廓追踪 → RDP 简化 → 矢量落墨</span>
+    </footer>
+  </div>
+
+  <input type="file" id="fileInput" accept="image/*" class="hidden" />
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -5,6 +5,7 @@ struct FinalWorkView: View {
     @State private var showTuning = false
     @State private var showInscribe = false
     @State private var show3D = false
+    @State private var showUses = false
     @State private var isPreparing3D = false
     @State private var line3DData: Line3DData?
     let onLeave: () -> Void
@@ -22,7 +23,7 @@ struct FinalWorkView: View {
                     store.changeQuote()
                 }
 
-                VStack(spacing: 14) {
+                VStack(spacing: 10) {
                     HStack(spacing: 10) {
                         Text(store.quoteDeclined ? "此刻无题" : "轻点画面 · 换一句")
                             .font(Theme.quoteFont)
@@ -63,6 +64,23 @@ struct FinalWorkView: View {
                             .opacity(isPreparing3D || store.isProcessing || store.isSaving ? 0.45 : 1)
                         }
                     }
+
+                    Button { showUses = true } label: {
+                        HStack(spacing: 6) {
+                            Text("一根线，能去哪")
+                                .font(Theme.quoteFont)
+                                .tracking(3)
+                                .foregroundColor(Theme.ink)
+                            Text("↗")
+                                .font(.system(size: 9))
+                                .foregroundColor(Theme.muted)
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 4)
+                        .frame(minHeight: 32)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(QuietPressStyle())
 
                     HStack(spacing: 0) {
                         QuietTextButton(text: "版式", emphasis: showTuning) {
@@ -142,10 +160,16 @@ struct FinalWorkView: View {
             if show3D, let data = line3DData {
                 Ink3DView(data: data) { show3D = false }
             }
+
+            if showUses {
+                LineUsesView { showUses = false }
+                    .transition(.opacity)
+            }
         }
         .preferredColorScheme(.light)
         .navigationBarHidden(true)
         .animation(Theme.ease, value: showTuning)
+        .animation(Theme.ease, value: showUses)
         .animation(Theme.ease, value: store.savedNotice)
         .sheet(isPresented: $showInscribe) {
             InscribeView(

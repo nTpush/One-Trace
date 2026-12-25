@@ -133,7 +133,7 @@ struct HomeView: View {
 }
 
 /// 自上而下、边缘极柔的显影遮罩，让标题像被墨慢慢显出来
-private struct SoftWipeMask: View {
+struct SoftWipeMask: View {
     let progress: CGFloat
 
     var body: some View {
